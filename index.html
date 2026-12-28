@@ -431,16 +431,28 @@ function reflow(c, lines, room, scale, label) {
 
 /* ── 발음 듣기 ── */
 const voice = { t: null, web: false }; (async () => { let t = null; try { t = window.claude?.use ? await claude.use('tts') : null; } catch {} voice.t = t; voice.web = !t && 'speechSynthesis' in window; if (view === 'list' || view === 'test') refresh(); })();
-const canSay = () => voice.t || voice.web;
+// 단어는 함께 올린 발음 파일로, 문장은 기기 음성이 실제로 될 때만 읽는다
+const canSay = () => window.STANDALONE || voice.t || voice.web;
+const devVoice = (l = 'en') => voice.web && !voice.dead && speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith(l));
+const canRead = (l = 'en') => !!voice.t || (window.STANDALONE ? devVoice(l) && !O('notts') : voice.web);
+if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', () => { if (view === 'study' && !study.on && !study.vc) { study.vc = true; refresh(true); } });
+const AU = new Audio(), AUU = new Map();
+async function clip(w) { if (AUU.has(w)) return AUU.get(w); const r = await fetch('a/' + w + '.mp3'); if (!r.ok) throw r.status; const u = URL.createObjectURL(await r.blob()); AUU.set(w, u); if (AUU.size > 150) { const k = AUU.keys().next().value; URL.revokeObjectURL(AUU.get(k)); AUU.delete(k); } return u; }
+async function playClip(w, my) { const u = await clip(w); if (my !== sayTok) return; AU.pause(); AU.src = u; AU.preservesPitch = true; AU.playbackRate = (O('rate') || .85) / .85; await new Promise((ok, no) => { AU.onended = ok; AU.onpause = () => my !== sayTok && ok(); AU.onerror = no; AU.play().catch(no); }); }
+const warm = async d => { if (!window.STANDALONE) return; for (let i = 1; i <= 40; i++) { const w = nameOf((d - 1) * 40 + i).toLowerCase(); if (w && !AUU.has(w)) await fetch('a/' + w + '.mp3', { priority: 'low' }).catch(() => {}); } };
 let sayTok = 0;
 // 끝까지 읽으면 끝나는 약속을 돌려준다
 function speak(s, lang = 'en') {
-  const my = ++sayTok; if (!s) return Promise.resolve(); const rate = O('rate') || .85;
-  if (voice.t) return voice.t.speak(s, { language: lang, rate }).catch(e => { if (e?.code === 'not_granted') voice.t = null; });
-  if (!voice.web) return Promise.resolve();
-  return new Promise(ok => { const y = speechSynthesis; y.cancel(); const u = new SpeechSynthesisUtterance(s), L = lang === 'ko' ? 'ko-KR' : O('acc') || 'en-US'; u.lang = L; const vs = y.getVoices(), v = vs.find(v => v.lang.replace('_', '-') === L) || vs.find(v => v.lang.startsWith(L.slice(0, 2))); if (v) u.voice = v; u.rate = lang === 'ko' ? 1 : rate; const t = setTimeout(ok, 1500 + s.length * 160); u.onend = u.onerror = () => { clearTimeout(t); ok(); }; setTimeout(() => my === sayTok ? y.speak(u) : ok(), 30); });
+  const my = ++sayTok; AU.pause(); if (!s) return Promise.resolve();
+  const w = s.toLowerCase(); if (window.STANDALONE && lang === 'en' && /^[a-z-]+$/.test(w) && !(O('acc') === 'en-GB' && canRead())) return playClip(w, my).catch(e => { if (my !== sayTok) return; if (e?.name === 'NotAllowedError') return toast('화면을 한 번 누르십시오'); return canRead() ? device(s, lang, my) : toast('발음 없음'); });
+  return device(s, lang, my);
 }
-const hush = () => { sayTok++; if (voice.t) voice.t.stop().catch(() => {}); else if (voice.web) speechSynthesis.cancel(); };
+function device(s, lang, my) {
+  const rate = O('rate') || .85; if (voice.t) return voice.t.speak(s, { language: lang, rate }).catch(e => { if (e?.code === 'not_granted') voice.t = null; });
+  if (!voice.web) return Promise.resolve();
+  return new Promise(ok => { const y = speechSynthesis; y.cancel(); const u = new SpeechSynthesisUtterance(s), L = lang === 'ko' ? 'ko-KR' : O('acc') || 'en-US'; u.lang = L; const vs = y.getVoices(), v = vs.find(v => v.lang.replace('_', '-') === L) || vs.find(v => v.lang.startsWith(L.slice(0, 2))); if (v) u.voice = v; u.rate = lang === 'ko' ? 1 : rate; const t = setTimeout(ok, 1500 + s.length * 160); let on = false; u.onstart = () => on = true; if (window.STANDALONE) setTimeout(() => { if (!on && my === sayTok) { voice.dead = true; O('notts', true); toast('이 기기는 문장 읽기 불가'); } }, 2500); u.onend = u.onerror = () => { clearTimeout(t); ok(); }; setTimeout(() => my === sayTok ? y.speak(u) : ok(), 30); });
+}
+const hush = () => { sayTok++; AU.pause(); if (voice.t) voice.t.stop().catch(() => {}); else if (voice.web) speechSynthesis.cancel(); };
 const say = s => { speak(s); };
 const exOf = id => (ref(id)?.tx || '').replace(/\s+\d[\ds ]{0,3}\s*(모|수|평|학|경).*$/, '').replace(/\s+([.,!?])/g, '$1').trim();
 const sayBtn = id => canSay() ? ib('say', nameOf(id) + ' 발음 듣기', e => { e.stopPropagation(); say(nameOf(id)); }) : null;
@@ -715,10 +727,9 @@ function daySheet() {
 }
 function moreSheet() {
   const b = (t, v, f) => h('button', { type: 'button', onclick: f }, t, v ? h('span', {}, v) : null), i = pinfo(book.p);
-  sheet('더보기', h('div', { cls: 'mn' }, b('종이 어둡게', O('night') ? '켜짐' : '꺼짐', () => { O('night', !O('night')); moreSheet(); }), b('화면에 맞추기', Math.round(book.z * 100) + '%', () => { dlg.close(); book.setZoom(1); book.sharp(); }), i.d ? b(`DAY ${i.d} 시험 보기`, '', () => { dlg.close(); cfg.from = cfg.to = i.d; cfg.src = 'day'; go('test'); }) : null, i.d ? canSay() ? b(`DAY ${i.d} 단어 읽어 주기`, '', () => readDay(i.d)) : null : null, b('다른 PDF 열기', '', () => { dlg.close(); $('#file').click(); })), window.STANDALONE ? null : h('p', { cls: 'dim', id: 'syncs', style: 'margin:12px 0 0' }, syncText()));
+  sheet('더보기', h('div', { cls: 'mn' }, b('종이 어둡게', O('night') ? '켜짐' : '꺼짐', () => { O('night', !O('night')); moreSheet(); }), b('화면에 맞추기', Math.round(book.z * 100) + '%', () => { dlg.close(); book.setZoom(1); book.sharp(); }), i.d ? b(`DAY ${i.d} 시험 보기`, '', () => { dlg.close(); cfg.from = cfg.to = i.d; cfg.src = 'day'; go('test'); }) : null, i.d ? canSay() ? b(`DAY ${i.d} 자동 재생`, '', () => readDay(i.d)) : null : null, b('다른 PDF 열기', '', () => { dlg.close(); $('#file').click(); })), window.STANDALONE ? null : h('p', { cls: 'dim', id: 'syncs', style: 'margin:12px 0 0' }, syncText()));
 }
-let reading = 0;
-async function readDay(d) { dlg.close(); if (voice.t?.active()) return voice.t.stop().catch(() => {}); const L = await loadDay(d), my = ++reading; if (voice.t) { voice.t.speak(L.slice(0, 40).map((x, i) => ({ text: nameOf((d - 1) * 40 + i + 1), gapBeforeMs: 1200 })), { language: 'en', rate: .9 }).catch(() => {}); return; } if (speechSynthesis.speaking) return speechSynthesis.cancel(); for (let i = 1; i <= L.length && my === reading; i++) { const u = new SpeechSynthesisUtterance(nameOf((d - 1) * 40 + i)); u.lang = 'en-US'; u.rate = .8; speechSynthesis.speak(u); } }
+function readDay(d) { dlg.close(); O('sd', d); O('si', 0); go('study'); if (!study.on) study.run(); }
 const stBtns = (id, cb) => h('div', { cls: 'row', style: 'margin:14px 0;flex-wrap:nowrap' }, [1, 2, 3].map(s => h('button', { cls: 'btn' + (W(id)?.s === s ? ' g' + s : ''), type: 'button', style: 'flex:1;padding:0', 'aria-pressed': String(W(id)?.s === s), onclick: () => { mark(id, W(id)?.s === s ? 0 : s); cb(); } }, ST[s])));
 async function wordSheet(id) {
   await loadDay(dayOf(id)); const w = W(id) || {}, r = ref(id), im = h('div', { cls: 'crop' }), memo = h('textarea', { cls: 's', placeholder: '메모', 'aria-label': '단어 메모', onchange: e => setW(id, { m: e.target.value.trim() }) }), nm = h('input', { cls: 's', 'aria-label': '단어 철자', autocapitalize: 'off', spellcheck: 'false', style: 'flex:1', onchange: e => { const v = e.target.value.trim(); setW(id, { nm: v && v !== r.name ? v : '' }); toast('저장됨'); } }); memo.value = w.m || ''; nm.value = nameOf(id);
@@ -783,7 +794,7 @@ const study = {
   // 자동 재생: 발음 → 잠시 뒤 뜻 공개 → 다음 단어
   async run() {
     if (this.on) { this.stop(); return refresh(true); } this.on = true; const my = ++this.tok; try { this.lock = await navigator.wakeLock?.request('screen'); } catch {} let from = this.d;
-    while (this.on && my === this.tok) { act = Date.now(); this.hold = true; this.seen.clear(); refresh(true); const id = this.id, g = (O('gap') || 4) * 1000; for (let r = 0; r < (O('rep') || 2) && my === this.tok; r++) { await speak(nameOf(id)); await sleep(500); } if (my !== this.tok) return; await sleep(g); if (my !== this.tok) return; this.hold = false; this.paint(); if (O('rk')) await speak(senses(id).slice(0, 3).join(', '), 'ko'); await sleep(g * .7); if (my !== this.tok) return; if (this.i === 39) { this.stop(); return refresh(true); } this.go(1); }
+    while (this.on && my === this.tok) { act = Date.now(); this.hold = true; this.seen.clear(); refresh(true); const id = this.id, g = (O('gap') || 4) * 1000; for (let r = 0; r < (O('rep') || 2) && my === this.tok; r++) { await speak(nameOf(id)); await sleep(500); } if (my !== this.tok) return; await sleep(g); if (my !== this.tok) return; this.hold = false; this.paint(); if (O('rk') && canRead('ko')) await speak(senses(id).slice(0, 3).join(', '), 'ko'); await sleep(g * .7); if (my !== this.tok) return; if (this.i === 39) { this.stop(); return refresh(true); } this.go(1); }
   },
   paint() { const H = O('lh') || {}; for (const e of document.querySelectorAll('.sec')) { const k = e.dataset.k; e.classList.toggle('hid', !this.seen.has(k) && (!!H[k] || (this.on && this.hold))); } },
 };
@@ -797,11 +808,11 @@ function viewStudy() {
   (async () => {
     if (!DAYS[S.d]) body.append(h('p', { cls: 'dim', style: 'text-align:center' }, '읽는 중')); await loadDay(S.d); if (S.cur !== my) return; const w = await crop(id, ['word'], 1.6, null, box()); if (S.cur !== my) return;
     const parts = [h('div', { cls: 'hw' }, w, canSay() ? h('button', { cls: 'big', type: 'button', 'aria-label': '발음 듣기', onclick: () => { S.stop(); $('.shead [aria-pressed=true]')?.setAttribute('aria-pressed', 'false'); say(nameOf(id)); } }, ic('say')) : null)];
-    for (const [k, t, ty, sc] of LSEC) { const c = await crop(id, ty, sc, null, box()); if (S.cur !== my) return; if (!c) continue; parts.push(h('div', { cls: 'sec', 'data-k': k, style: `--k:var(--c-${k})`, onclick: () => { if (S.hold && S.on) return; if (!H[k]) return; S.seen.has(k) ? S.seen.delete(k) : S.seen.add(k); S.paint(); } }, c, k === 'ex' && canSay() ? ib('say', '예문 듣기', e => { e.stopPropagation(); S.stop(); say(exOf(id)); }) : null)); }
-    body.replaceChildren(...parts); S.paint(); if (O('as') && !S.on && S.said !== id) { S.said = id; say(nameOf(id)); } const nx = id < 2000 && ref(id + 1); if (nx) pageImg(nx.p).catch(() => {});
+    for (const [k, t, ty, sc] of LSEC) { const c = await crop(id, ty, sc, null, box()); if (S.cur !== my) return; if (!c) continue; parts.push(h('div', { cls: 'sec', 'data-k': k, style: `--k:var(--c-${k})`, onclick: () => { if (S.hold && S.on) return; if (!H[k]) return; S.seen.has(k) ? S.seen.delete(k) : S.seen.add(k); S.paint(); } }, c, k === 'ex' && canRead() ? ib('say', '예문 듣기', e => { e.stopPropagation(); S.stop(); say(exOf(id)); }) : null)); }
+    body.replaceChildren(...parts); S.paint(); if (S.wd !== S.d) { S.wd = S.d; warm(S.d); } if (O('as') && !S.on && S.said !== id) { S.said = id; say(nameOf(id)); } const nx = id < 2000 && ref(id + 1); if (nx) pageImg(nx.p).catch(() => {});
   })(); return v;
 }
-function playSheet() { const c = (k, d, L) => h('div', { cls: 'seg' }, L.map(([v, t]) => chip(t, (O(k) ?? d) === v, () => { O(k, v); playSheet(); }))); sheet('재생', h('div', { cls: 'fld' }, h('span', {}, '간격'), c('gap', 4, [[2, '2초'], [4, '4초'], [7, '7초'], [12, '12초']]), h('span', {}, '반복'), c('rep', 2, [[1, '1번'], [2, '2번'], [3, '3번']]), h('span', {}, '뜻'), c('rk', false, [[false, '보기만'], [true, '읽어 주기']]), h('span', {}, '넘길 때'), c('as', false, [[false, '조용히'], [true, '발음']]))); }
+function playSheet() { const c = (k, d, L) => h('div', { cls: 'seg' }, L.map(([v, t]) => chip(t, (O(k) ?? d) === v, () => { O(k, v); playSheet(); }))); sheet('재생', h('div', { cls: 'fld' }, h('span', {}, '간격'), c('gap', 4, [[2, '2초'], [4, '4초'], [7, '7초'], [12, '12초']]), h('span', {}, '반복'), c('rep', 2, [[1, '1번'], [2, '2번'], [3, '3번']]), canRead('ko') ? h('span', {}, '뜻') : null, canRead('ko') ? c('rk', false, [[false, '보기만'], [true, '읽어 주기']]) : null, h('span', {}, '넘길 때'), c('as', false, [[false, '조용히'], [true, '발음']]))); }
 
 /* ── 시험 ── */
 const MODES = [['mk', '뜻 쓰기', '영어 → 한글'], ['we', '단어 쓰기', '한글 → 영어'], ['bc', '빈칸 고르기', '예문'], ['bw', '빈칸 쓰기', '예문'], ['mc', '뜻 고르기', '4지선다'], ['ds', '듣고 쓰기', '발음 → 영어']];
@@ -922,7 +933,7 @@ function viewStat() {
     h('h2', {}, '최근 7일 시험한 단어'), h('div', { cls: 'wk' }, wk.map(([k, v]) => h('div', {}, h('b', { cls: 'n' }, v || ''), h('i', { style: `height:${v / mx * 72}%` }), k.slice(5).replace('-', '/')))),
     h('h2', {}, `2000개 중 외움 ${c[3]}개, 애매 ${c[2]}개, 모름 ${c[1]}개`), isWM ? dayGrid(dayStat) : null,
     h('h2', {}, '하루 새 단어'), h('div', { cls: 'seg' }, [10, 20, 30, 40].map(g => chip(g + '개', D.meta.goal === g, () => { D.meta.goal = g; touch('meta'); refresh(true); }))),
-    canSay() ? h('h2', {}, '발음') : null, canSay() ? h('div', { cls: 'seg' }, [['en-US', '미국'], ['en-GB', '영국']].map(([k, t]) => chip(t, (O('acc') || 'en-US') === k, () => { O('acc', k); say('pronunciation'); refresh(true); })), [[.7, '느리게'], [.85, '보통'], [1, '빠르게']].map(([k, t]) => chip(t, (O('rate') || .85) === k, () => { O('rate', k); say('pronunciation'); refresh(true); }))) : null,
+    canSay() ? h('h2', {}, '발음') : null, canSay() ? h('div', { cls: 'seg' }, (canRead() ? [['en-US', '미국'], ['en-GB', '영국']] : []).map(([k, t]) => chip(t, (O('acc') || 'en-US') === k, () => { O('acc', k); say('pronunciation'); refresh(true); })), [[.7, '느리게'], [.85, '보통'], [1, '빠르게']].map(([k, t]) => chip(t, (O('rate') || .85) === k, () => { O('rate', k); say('pronunciation'); refresh(true); }))) : null,
     h('h2', {}, '저장'), window.STANDALONE ? h('p', { cls: 'dim' }, '마지막 백업 ' + (D.meta.bk ? new Date(D.meta.bk).toLocaleDateString('ko-KR') : '없음')) : h('p', { cls: 'dim', id: 'syncs' }, syncText()), h('div', { cls: 'row' }, h('button', { cls: 'btn', type: 'button', onclick: backup }, '백업 파일 저장'), h('button', { cls: 'btn', type: 'button', onclick: () => $('#bfile').click() }, '백업 불러오기')))));
 }
 function dayStat(d) { const c = cnt(d), r = D.meta.reads[d] || 0, set = v => { D.meta.reads = { ...D.meta.reads, [d]: Math.max(0, v) }; touch('meta'); dayStat(d); }; sheet('DAY ' + d, h('p', {}, `외움 ${c[3]}개, 애매 ${c[2]}개, 모름 ${c[1]}개, 미정 ${c[0]}개`), h('div', { cls: 'row', style: 'margin-bottom:14px' }, h('span', { cls: 'n' }, `회독 ${r}회`), ib('minus', '회독 줄이기', () => set(r - 1), { disabled: !r }), ib('plus', '회독 늘리기', () => set(r + 1))), h('div', { cls: 'row' }, h('button', { cls: 'btn p', type: 'button', onclick: () => { dlg.close(); book.go(16 + 10 * (d - 1)); } }, '책 열기'), h('button', { cls: 'btn', type: 'button', onclick: () => { dlg.close(); cfg.from = cfg.to = d; cfg.part = 'all'; cfg.filt = 'all'; start(cfgIds()); } }, '40개 시험'))); }
