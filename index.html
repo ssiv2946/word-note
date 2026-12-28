@@ -572,7 +572,7 @@ class Pad {
 /* ── 화면 전환 ── */
 const NAV = [['study', '학습'], ['test', '시험'], ['book', '책'], ['list', '단어장'], ['stat', '기록']];
 function drawNav() { const n = pdf ? due().length : 0; $('#nav').hidden = !pdf || !!quiz; $('#nav').replaceChildren(...NAV.map(([k, t]) => h('button', { type: 'button', 'aria-current': view === k ? 'page' : null, onclick: () => go(k) }, ic(k), t, k === 'test' && n ? h('b', { 'aria-label': '오늘 복습 ' + n + '개' }, n) : null))); }
-function go(v) { if (view === 'book' && v !== 'book') book.leave(); if (v !== 'study') study.stop(); view = v; quiz = null; if (v !== 'test') O('v', v); refresh(true); }
+function go(v) { if (view === 'book' && v !== 'book') book.leave(); if (v !== 'study') study.stop(); view = v; quiz = null; if (v === 'study' || v === 'book') O('v', v); refresh(true); }
 function refresh(force) { document.body.dataset.view = quiz ? 'quiz' : view; drawNav(); if (!pdf) return drawOpen(); if (quiz && !force) return; const m = $('#main'), sc = m.querySelector('.scroll')?.scrollTop; if (view === 'book') { if (!m.querySelector('.stage') || force) book.mount(m); else book.update(); } else { const a = document.activeElement; if (!force && a && m.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; m.replaceChildren({ study: viewStudy, test: viewTest, list: viewList, stat: viewStat }[view]()); const s = m.querySelector('.scroll'); if (s && sc && !force) s.scrollTop = sc; } }
 let opening = '';
 function drawOpen(err) {
