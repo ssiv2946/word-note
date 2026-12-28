@@ -71,7 +71,7 @@ main{grid-area:main;min-height:0;position:relative}
 .er{position:absolute;border-radius:50%;border:2px solid #d5402f;background:#fff8;pointer-events:none;z-index:4}
 .sp{flex:1}
 .vp{position:sticky;top:0;left:0;width:0;height:0;z-index:3}
-.vp canvas{position:absolute;left:0;top:0;pointer-events:none}.live{pointer-events:none}.live.h{opacity:.45;mix-blend-mode:multiply}
+.vp canvas{position:absolute;left:0;top:0;pointer-events:none}.fc{visibility:hidden}.live{pointer-events:none}.live.h{opacity:.45;mix-blend-mode:multiply}
 .stage.night .live:not(.h){filter:invert(.92) hue-rotate(180deg)}
 .grid{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(.35);color:transparent;user-select:text;-webkit-user-select:text;-webkit-touch-callout:none;-webkit-text-size-adjust:none;text-size-adjust:none;white-space:pre;cursor:default}
 .grid div{height:20px;font:16px/20px monospace;letter-spacing:calc(20px - 1ch);overflow:hidden}.grid ::selection{background:transparent;color:transparent}
@@ -425,8 +425,10 @@ class Pad {
   constructor(a) {
     Object.assign(this, a); this.objs = []; this.un = []; this.re = []; this.cur = null; const { host, scroller } = this;
     // 보이는 영역에만 겹쳐 두는 얇은 판: 쓰는 중인 획과 펜 버튼 감지용 격자
-    const low = { desynchronized: !!O('fast') }; this.lv = h('canvas'); this.tip = h('canvas'); this.live = h('div', { cls: 'live' }, this.lv, this.tip); this.grid = h('div', { cls: 'grid', 'aria-hidden': 'true' }); this.vp = h('div', { cls: 'vp' }, DROID ? this.grid : null, this.live); scroller.prepend(this.vp);
-    this.gl = this.lv.getContext('2d', low); this.gt = this.tip.getContext('2d', low);
+    this.lv = h('canvas'); this.tip = h('canvas'); this.live = h('div', { cls: 'live' }, this.lv, this.tip); this.grid = h('div', { cls: 'grid', 'aria-hidden': 'true' }); this.vp = h('div', { cls: 'vp' }, DROID ? this.grid : null, this.live); scroller.prepend(this.vp);
+    this.gl = this.lv.getContext('2d'); this.gt = this.tip.getContext('2d');
+    // 저지연 모드: 화면 전체를 불투명한 캔버스 한 장에 옮겨 그린 뒤 그 위에 바로 쓴다
+    if (this.snap && O('fast')) { this.fc = h('canvas', { cls: 'fc' }); this.vp.append(this.fc); this.gf = this.fc.getContext('2d', { alpha: false, desynchronized: true }); this.bk = h('canvas'); this.gb = this.bk.getContext('2d', { alpha: false }); scroller.addEventListener('scroll', () => this.dirty(), { passive: true }); host.addEventListener('pointerrawupdate', e => { if (this.cur?.fast) this.move(e, true); }); }
     this.vo = new ResizeObserver(() => this.view()); this.vo.observe(scroller);
     host.addEventListener('pointerdown', e => this.down(e)); host.addEventListener('pointermove', e => this.move(e)); host.addEventListener('pointerup', e => this.up(e)); host.addEventListener('pointercancel', e => this.cancel(e));
     const on = e => [...e.touches].filter(t => host.contains(t.target)), busy = () => this.cur && this.cur.k !== 'tap';
@@ -444,10 +446,12 @@ class Pad {
     if (DROID) { this.onSel = () => this.sel(); document.addEventListener('selectionchange', this.onSel); this.onHov = e => { if (this.xs && (e.pointerType === 'pen' || e.type === 'pointerdown')) this.endSel(); }; for (const n of ['pointermove', 'pointerdown']) addEventListener(n, this.onHov, true); }
     this.view();
   }
-  free() { this.vo.disconnect(); if (this.onSel) { document.removeEventListener('selectionchange', this.onSel); for (const n of ['pointermove', 'pointerdown']) removeEventListener(n, this.onHov, true); } }
+  dirty() { if (!this.fc) return; if (this.cur?.fast) { this.pend = true; return; } this.fok = false; this.fc.style.visibility = 'hidden'; clearTimeout(this.ft); this.ft = setTimeout(() => this.refast(), 160); }
+  refast() { if (!this.fc.isConnected || this.getTool() !== 'pen') return; if (this.cur || this.pin || this.xs) return this.dirty(); this.rect(); if (!this.snap(this.gb, this.bk.width, this.bk.height, this.r)) return; this.gf.setTransform(1, 0, 0, 1, 0, 0); this.gf.drawImage(this.bk, 0, 0); this.fc.style.visibility = 'visible'; this.fok = true; this.pend = false; }
+  free() { clearTimeout(this.ft); this.vo.disconnect(); if (this.onSel) { document.removeEventListener('selectionchange', this.onSel); for (const n of ['pointermove', 'pointerdown']) removeEventListener(n, this.onHov, true); } }
   view() {
     const w = this.scroller.clientWidth, hh = this.scroller.clientHeight, r = Math.min(devicePixelRatio || 1, 3); if (!w || (w === this.vw && hh === this.vh)) return; this.vw = w; this.vh = hh; this.r = r;
-    for (const c of [this.lv, this.tip]) { c.width = Math.round(w * r); c.height = Math.round(hh * r); c.style.width = w + 'px'; c.style.height = hh + 'px'; }
+    for (const c of [this.lv, this.tip, this.fc, this.bk]) if (c) { c.width = Math.round(w * r); c.height = Math.round(hh * r); c.style.width = w + 'px'; c.style.height = hh + 'px'; } this.dirty();
     if (!DROID) return; const C = 7, cols = Math.ceil(w / C), s = '+'.repeat(cols), f = []; for (let y = 0; y < hh; y += C) f.push(h('div', {}, s)); this.grid.replaceChildren(...f); this.grid.style.width = cols * 20 + 'px'; this.C = C;
   }
   /* 펜 버튼: 크롬은 버튼을 누른 펜을 글자 선택으로 처리한다. 투명한 글자 격자의 선택 위치를 읽어 지우개로 쓴다 */
@@ -476,7 +480,7 @@ class Pad {
     if (this.cur || this.pin || (e.pointerType === 'mouse' && e.button !== 0 && !bt)) return; this.rect(); const p = this.pt(e), t = er ? 'erase' : this.getTool(); this.s0 = [e.clientX, e.clientY];
     if (!er && (!this.draws(e) || t === 'text')) { this.cur = { id: e.pointerId, k: 'tap', p, pen, draw: this.draws(e) }; if (e.pointerType === 'mouse' && t === 'hand') this.cur.scr = [this.scroller.scrollLeft, this.scroller.scrollTop]; return; }
     try { this.host.setPointerCapture(e.pointerId); } catch {}
-    if (t === 'pen' || t === 'hl') { this.cur = { id: e.pointerId, k: t, pen, dn: 1, raw: p, o: { i: uid(), t: t === 'pen' ? 'p' : 'h', c: t === 'pen' ? COL[tool.pc] : HCOL[tool.hc], w: (t === 'pen' ? PW[tool.pw] : HW[tool.hw]) / 830, p: [...p] } }; this.live.classList.toggle('h', t === 'hl'); this.draw(e); }
+    if (t === 'pen' || t === 'hl') { this.cur = { id: e.pointerId, k: t, pen, dn: 1, raw: p, fast: t === 'pen' && this.fok, o: { i: uid(), t: t === 'pen' ? 'p' : 'h', c: t === 'pen' ? COL[tool.pc] : HCOL[tool.hc], w: (t === 'pen' ? PW[tool.pw] : HW[tool.hw]) / 830, p: [...p] } }; this.live.classList.toggle('h', t === 'hl'); this.draw(e); }
     else if (t === 'erase') { this.cur = { id: e.pointerId, k: 'erase', pen, tmp: er, from: this.objs, n: this.objs }; this.ring(p); this.wipe(p); if (er) this.onTemp?.(true); }
     else if (t === 'tape') this.cur = { id: e.pointerId, k: 'tape', pen, a: p, b: p };
   }
@@ -485,41 +489,45 @@ class Pad {
     const p = this.pt(v), q = c.o.p, n = q.length, W = this.rc.width, d = Math.hypot(p[0] - c.raw[0], p[1] - c.raw[1]) * W; c.raw = p; const k = clamp(.5 + d * .1, .5, 1), x = q[n - 3] + (p[0] - q[n - 3]) * k, y = q[n - 2] + (p[1] - q[n - 2]) * k;
     if (Math.hypot(x - q[n - 3], y - q[n - 2]) * W < .45) return; q.push(x, y, q[n - 1] + (p[2] - q[n - 1]) * .3);
   }
-  move(e) {
-    const c = this.cur; if (!c || c.id !== e.pointerId) return;
-    if ((c.o || c.k === 'tap') && c.pen && barrel(e)) { const q = c.o; this.cur = null; this.clear(); if (q && q.p.length / 3 > 8) { this.paint(q); this.commit([...this.objs, q], true); } this.cur = { id: e.pointerId, k: 'erase', pen: true, tmp: true, from: this.objs, n: this.objs }; this.onTemp?.(true); return this.move(e); }
+  move(e, raw) {
+    const c = this.cur; if (!c || c.id !== e.pointerId || (c.fast && !raw && 'onpointerrawupdate' in window)) return;
+    if ((c.o || c.k === 'tap') && c.pen && barrel(e)) { const q = c.o; this.cur = null; this.clear(); if (c.fast) this.dirty(); if (q && q.p.length / 3 > 8) { this.paint(q); this.commit([...this.objs, q], true); } this.cur = { id: e.pointerId, k: 'erase', pen: true, tmp: true, from: this.objs, n: this.objs }; this.onTemp?.(true); return this.move(e); }
     if (c.k === 'tap') { if (c.scr) { this.scroller.scrollLeft = c.scr[0] - (e.clientX - this.s0[0]); this.scroller.scrollTop = c.scr[1] - (e.clientY - this.s0[1]); } return; }
     let evs = e.getCoalescedEvents?.() || []; if (!evs.length) evs = [e];
-    if (c.o) { for (const v of evs) this.add(c, v); return this.draw(e); }
+    if (c.o) { for (const v of evs) this.add(c, v); if (c.fast) { const t = e.timeStamp, q = [e.clientX, e.clientY, t], l = c.v; if (!l || t - l[2] > 6) { c.sp = l ? [(q[0] - l[0]) / (t - l[2]), (q[1] - l[1]) / (t - l[2])] : null; c.v = q; } } return this.draw(e); }
     for (const v of evs) { const p = this.pt(v); if (c.k === 'erase') this.wipe(p); else c.b = p; } if (c.k === 'erase') this.ring(this.pt(e)); else this.onTape?.(c, false);
   }
   up(e) {
     const c = this.cur; if (!c || c.id !== e.pointerId) return; this.cur = null; this.ring(); if (c.tmp) this.onTemp?.(false); const d = Math.hypot(e.clientX - this.s0[0], e.clientY - this.s0[1]);
     if (c.k === 'tap') { if (d < 10 && !(this.palm && !c.pen)) { if (this.getTool() === 'text' && c.draw) this.onText?.(c.p); else this.onTap?.(c.p); } return; }
-    if (c.o) { const q = c.o.p, n = q.length; if (Math.hypot(c.raw[0] - q[n - 3], c.raw[1] - q[n - 2]) * this.rc.width > .3 && n > 3) q.push(c.raw[0], c.raw[1], q[n - 1]); c.o.p = q.map((v, i) => i % 3 === 2 ? Math.round(v * 100) / 100 : Math.round(v * 1e5) / 1e5); c.o.w = Math.round(c.o.w * 1e5) / 1e5; this.paint(c.o); this.clear(); this.commit([...this.objs, c.o], true); }
+    if (c.o) { const q = c.o.p, n = q.length; if (Math.hypot(c.raw[0] - q[n - 3], c.raw[1] - q[n - 2]) * this.rc.width > .3 && n > 3) q.push(c.raw[0], c.raw[1], q[n - 1]); c.o.p = q.map((v, i) => i % 3 === 2 ? Math.round(v * 100) / 100 : Math.round(v * 1e5) / 1e5); c.o.w = Math.round(c.o.w * 1e5) / 1e5; this.paint(c.o); if (c.fast) this.endFast(c); else this.clear(); this.commit([...this.objs, c.o], true); if (this.pend) this.dirty(); }
     else if (c.k === 'erase') { if (c.n !== c.from) { this.objs = c.from; this.commit(c.n); } } else if (c.k === 'tape') this.onTape?.(c, true, d < 10);
   }
-  cancel(e) { const c = this.cur; if (!c || (e && c.id !== e.pointerId)) return; this.cur = null; this.ring(); this.clear(); if (c.tmp) this.onTemp?.(false); if (c.k === 'erase' && c.n !== c.from) { this.objs = c.from; this.commit(c.n); } if (c.k === 'tape') this.onTape?.(c, false, true); }
+  cancel(e) { const c = this.cur; if (!c || (e && c.id !== e.pointerId)) return; this.cur = null; this.ring(); this.clear(); if (c.fast) this.dirty(); if (c.tmp) this.onTemp?.(false); if (c.k === 'erase' && c.n !== c.from) { this.objs = c.from; this.commit(c.n); } if (c.k === 'tape') this.onTape?.(c, false, true); }
   ring(p) { if (!p) { this.rg?.remove(); this.rg = null; return; } if (!this.rg) this.paper.append(this.rg = h('div', { cls: 'er', 'aria-hidden': 'true' })); const w = this.rc.width, s = Math.max(12, w * .024); Object.assign(this.rg.style, { width: s + 'px', height: s + 'px', left: p[0] * w - s / 2 + 'px', top: p[1] * w - s / 2 + 'px' }); }
   wipe(p, c = this.cur) { const R = .012; const n = c.n.filter(o => { if (o.t === 'x') return true; if (o.t === 'c') return c.tmp || !(p[0] > o.x && p[0] < o.x + o.w && p[1] > o.y && p[1] < o.y + o.h); const r = R + o.w / 2, b = bbox(o); if (p[0] < b[0] - r || p[0] > b[2] + r || p[1] < b[1] - r || p[1] > b[3] + r) return true; for (let i = 0; i < o.p.length; i += 3) { const x = o.p[i], y = o.p[i + 1]; if (Math.hypot(x - p[0], y - p[1]) < r) return false; if (i) { const a = o.p[i - 3], d = o.p[i - 2], L = (x - a) ** 2 + (y - d) ** 2; if (L) { const t = clamp(((p[0] - a) * (x - a) + (p[1] - d) * (y - d)) / L, 0, 1); if (Math.hypot(a + t * (x - a) - p[0], d + t * (y - d) - p[1]) < r) return false; } } } return true; }); if (n.length !== c.n.length) { const tape = c.n.some(o => o.t === 'c' && !n.includes(o)); c.n = n; this.objs = n; if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.redraw(); }); if (tape) this.onErase?.(); } }
   // i번째 점까지의 한 마디. 두 점의 가운데를 지나는 곡선으로 잇는다
   seg(g, o, p, i, W0, last) { const a = i * 3, x0 = i > 1 ? (p[a - 6] + p[a - 3]) / 2 : p[0], y0 = i > 1 ? (p[a - 5] + p[a - 2]) / 2 : p[1]; g.lineWidth = o.t === 'h' ? o.w * W0 : o.w * W0 * (.62 + p[a - 1] * .85); g.beginPath(); g.moveTo(x0 * W0, y0 * W0); g.quadraticCurveTo(p[a - 3] * W0, p[a - 2] * W0, (p[a - 3] + p[a]) / 2 * W0, (p[a - 2] + p[a + 1]) / 2 * W0); if (last) g.lineTo(p[a] * W0, p[a + 1] * W0); g.stroke(); }
   stroke(g, o, W0) { const p = o.p, n = p.length / 3; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = o.c; if (n === 1) { g.beginPath(); g.arc(p[0] * W0, p[1] * W0, o.w * W0 / 2, 0, 7); g.fill(); return; } for (let i = 1; i < n; i++) this.seg(g, o, p, i, W0, i === n - 1); }
+  tail(c) { if (!c.tb) return; const x = Math.max(0, Math.floor(c.tb[0])), y = Math.max(0, Math.floor(c.tb[1])), w = Math.min(this.fc.width - x, Math.ceil(c.tb[2]) + 2), hh = Math.min(this.fc.height - y, Math.ceil(c.tb[3]) + 2); if (w > 0 && hh > 0) { this.gf.setTransform(1, 0, 0, 1, 0, 0); this.gf.drawImage(this.bk, x, y, w, hh, x, y, w, hh); this.gf.setTransform(1, 0, 0, 1, this.ox, this.oy); } }
+  endFast(c) { const o = c.o, n = o.p.length / 3; this.tail(c); for (const g of [this.gf, this.gb]) { g.setTransform(1, 0, 0, 1, this.ox, this.oy); if (n === 1) this.stroke(g, o, this.W0); else for (let i = Math.max(1, c.dn - 1); i < n; i++) this.seg(g, o, o.p, i, this.W0, i === n - 1); } }
   draw(e) {
-    const c = this.cur, o = c.o, p = o.p, n = p.length / 3, W = this.W0, { gl, gt } = this;
+    const c = this.cur, o = c.o, p = o.p, n = p.length / 3, W = this.W0, F = c.fast, gl = F ? this.gb : this.gl, gt = F ? this.gf : this.gt;
     for (const g of [gl, gt]) { g.setTransform(1, 0, 0, 1, this.ox, this.oy); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = o.c; }
-    for (; c.dn < n; c.dn++) this.seg(gl, o, p, c.dn, W);
-    gt.save(); gt.setTransform(1, 0, 0, 1, 0, 0); if (c.tb) gt.clearRect(...c.tb); gt.restore();
+    if (F) this.tail(c); for (; c.dn < n; c.dn++) { this.seg(gl, o, p, c.dn, W); if (F) this.seg(gt, o, p, c.dn, W); }
+    if (!F) { gt.save(); gt.setTransform(1, 0, 0, 1, 0, 0); if (c.tb) gt.clearRect(...c.tb); gt.restore(); }
     if (n === 1) { gt.beginPath(); gt.arc(p[0] * W, p[1] * W, o.w * W / 2, 0, 7); gt.fill(); }
     const T = [n > 1 ? [(p[n * 3 - 6] + p[n * 3 - 3]) / 2, (p[n * 3 - 5] + p[n * 3 - 2]) / 2] : [p[0], p[1]], [p[n * 3 - 3], p[n * 3 - 2]], [c.raw[0], c.raw[1]]];
     // 다음 위치를 조금 앞서 그려 지연을 줄인다
-    const pr = e.getPredictedEvents?.() || []; if (n > 3 && pr.length) { const v = pr[Math.min(1, pr.length - 1)], q = this.at(v.clientX, v.clientY); if (Math.hypot(q[0] - c.raw[0], q[1] - c.raw[1]) * this.rc.width < 40) T.push(q); }
+    if (F) { if (c.sp && n > 3) { const d = Math.min(18, 24 / (Math.hypot(...c.sp) + .01)); T.push(this.at(e.clientX + c.sp[0] * d, e.clientY + c.sp[1] * d)); } }
+    const pr = F ? [] : e.getPredictedEvents?.() || []; if (n > 3 && pr.length) { const v = pr[Math.min(1, pr.length - 1)], q = this.at(v.clientX, v.clientY); if (Math.hypot(q[0] - c.raw[0], q[1] - c.raw[1]) * this.rc.width < 40) T.push(q); }
     gt.lineWidth = o.t === 'h' ? o.w * W : o.w * W * (.62 + p[n * 3 - 1] * .85); gt.beginPath(); T.forEach((q, i) => i ? gt.lineTo(q[0] * W, q[1] * W) : gt.moveTo(q[0] * W, q[1] * W)); gt.stroke();
     const m = o.w * W * 1.5 + 4, xs = T.map(q => q[0] * W + this.ox), ys = T.map(q => q[1] * W + this.oy), x = Math.min(...xs) - m, y = Math.min(...ys) - m; c.tb = [x, y, Math.max(...xs) + m - x, Math.max(...ys) + m - y];
   }
   clear() { for (const g of [this.gl, this.gt]) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.lv.width, this.lv.height); } }
-  paint(o) { const c = o.t === 'h' ? this.hl : this.ink; this.stroke(c.getContext('2d'), o, c.width); }
-  redraw() { for (const c of [this.hl, this.ink]) c.getContext('2d').clearRect(0, 0, c.width, c.height); for (const o of this.objs) if (o.t === 'p' || o.t === 'h') this.paint(o); }
+  paint(o) { const c = o.t === 'h' ? this.hl : this.ink; this.stroke(c.getContext('2d'), o, c.width); if (o.t === 'h') this.hlq(); }
+  hlq() { if (this.onHl) { if (!this.hr) this.hr = requestAnimationFrame(() => { this.hr = 0; this.onHl(); }); } else this.hl.style.display = this.objs.some(o => o.t === 'h') || this.cur?.k === 'hl' ? '' : 'none'; }
+  redraw() { for (const c of [this.hl, this.ink]) c.getContext('2d').clearRect(0, 0, c.width, c.height); for (const o of this.objs) if (o.t === 'p' || o.t === 'h') this.paint(o); this.hlq(); this.dirty(); }
   pinchStart(T) { const [a, b] = T; this.pin = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, z: this.zoom ? this.zoom.get() : 1 }; const r = this.paper.getBoundingClientRect(); this.pin.fx = (this.pin.x - r.left) / r.width; this.pin.fy = (this.pin.y - r.top) / r.height; }
   pinchMove(T) { const [a, b] = T, P = this.pin, x = (a.clientX + b.clientX) / 2, y = (a.clientY + b.clientY) / 2; if (this.zoom) this.zoom.at(P.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / P.d, P.fx, P.fy, x, y); else { this.scroller.scrollTop -= y - P.y; P.y = y; } }
 }
@@ -562,12 +570,12 @@ const book = {
     const top = h('div', { cls: 'top' }, ib('left', '이전 쪽', () => this.go(this.p - 1), { id: 'pv' }), h('button', { cls: 'ib', id: 'dayb', type: 'button', onclick: daySheet, 'aria-label': 'DAY와 쪽 선택' }), ib('right', '다음 쪽', () => this.go(this.p + 1), { id: 'nx' }), h('span', { cls: 'sp' }), h('span', { cls: 'wide' }, ib('minus', '축소', () => this.zoomBy(1 / 1.25)), ib('plus', '확대', () => this.zoomBy(1.25))), ib('note', '노트 띄우기', () => fnote.toggle(), { id: 'nb', 'aria-pressed': String(fnote.open) }), document.fullscreenEnabled ? ib(document.fullscreenElement ? 'shrink' : 'full', '전체 화면', fullToggle, { id: 'fsb' }) : null, ib('more', '더보기', moreSheet));
     this.cbar = h('div', { cls: 'covers', role: 'group', 'aria-label': '가리기' });
     this.pg = h('canvas', { cls: 'pg', role: 'img' }); this.hl = h('canvas', { cls: 'hl' }); this.ink = h('canvas', { cls: 'ink' }); this.lay = h('div'); this.tx = h('div');
-    this.paper = h('div', { cls: 'paper' }, h('div', { cls: 'base' }, this.pg, this.hl), this.lay, this.ink, this.tx);
+    this.paper = h('div', { cls: 'paper' }, h('div', { cls: 'base' }, this.pg), this.lay, this.ink, this.tx);
     this.stage = h('div', { cls: 'stage', tabindex: '0', 'aria-label': '책 쪽' }, this.paper); this.wrap = h('div', { style: 'position:relative;flex:1;min-height:0;display:flex' }, this.stage);
     this.dock = h('div', { cls: 'dock', role: 'toolbar', 'aria-label': '필기 도구' }); this.opt = h('div', { cls: 'opt', hidden: true });
     this.pad?.free(); m.replaceChildren(h('div', { cls: 'view' }, h('div', { cls: 'head' }, top, this.cbar), this.wrap, this.opt, this.dock));
     this.pad = new Pad({
-      host: this.stage, paper: this.paper, hl: this.hl, ink: this.ink, scroller: this.stage, getTool: () => tool.k, onTap: p => this.tap(p), onText: p => this.text(p),
+      host: this.stage, paper: this.paper, hl: this.hl, ink: this.ink, scroller: this.stage, getTool: () => tool.k, snap: (g, w, hh, r) => this.snap(g, w, hh, r), onHl: () => this.compose(), onTap: p => this.tap(p), onText: p => this.text(p),
       onChange: (o, light) => { INK[this.key].o = o; touch(this.key); if (!light) this.drawObjs(); undoState(); }, onTape: (c, done, small) => this.tape(c, done, small),
       zoom: { get: () => this.z, at: (z, fx, fy, x, y) => this.setZoom(z, fx, fy, x, y), end: () => this.sharp(), swipe: d => { if (this.z <= 1.02) this.go(this.p + d); } }
     });
@@ -582,7 +590,7 @@ const book = {
   head() {
     const i = pinfo(this.p); $('#dayb').replaceChildren(...(i.d ? [h('strong', {}, 'DAY ' + i.d), h('span', { cls: 'n' }, i.label)] : [h('span', { cls: 'n' }, i.label)])); $('#pv').disabled = this.p <= 1; $('#nx').disabled = this.p >= total;
     const H = this.hide(); this.cbar.replaceChildren(...(isWM ? COVERS.map(([k, t]) => chip(t, H[k], () => { O('hide', { ...H, [k]: !H[k] }); this.peek.clear(); this.update(); this.veil(); }, k)) : []), chip('필기', O('noInk'), () => { O('noInk', !O('noInk')); this.update(); }), h('button', { cls: 'chip', type: 'button', onclick: () => this.flip() }, this.anyClosed() ? '모두 보기' : '다시 가리기'));
-    for (const e of [this.ink, this.hl, this.tx]) e.style.visibility = O('noInk') ? 'hidden' : ''; this.paper.classList.toggle('night', !!O('night')); this.stage.classList.toggle('night', !!O('night'));
+    this.pad?.hlq(); for (const e of [this.ink, this.tx]) e.style.visibility = O('noInk') ? 'hidden' : ''; this.paper.classList.toggle('night', !!O('night')); this.stage.classList.toggle('night', !!O('night'));
   },
   width() { const b = Math.min(this.stage.clientWidth, 1240); this.paper.style.width = Math.round(b * this.z) + 'px'; this.paper.style.aspectRatio = `1/${this.A || 1.544}`; },
   setZoom(z, fx = .5, fy = .5, x, y) { z = clamp(z, 1, 5); const s = this.stage.getBoundingClientRect(); x ??= s.left + s.width / 2; y ??= s.top + s.height / 2; this.z = z; this.width(); const r = this.paper.getBoundingClientRect(); this.stage.scrollLeft += r.left + fx * r.width - x; this.stage.scrollTop += r.top + fy * r.height - y; },
@@ -598,13 +606,23 @@ const book = {
   },
   veil() { const i = pinfo(this.p); this.paper.classList.toggle('veil', i.t === 'w' && !AN[this.p] && Object.values(this.hide()).some(Boolean)); },
   busy(s) { this.wrap.querySelector('.busy')?.remove(); if (s) this.wrap.append(h('div', { cls: 'busy', role: 'status' }, s)); },
-  async sharp(t = this.tok) { const w = this.px(), { c } = await render(this.p, Math.min(w, 2000)); if (t !== this.tok) return; this.pg.width = c.width; this.pg.height = c.height; this.pg.getContext('2d').drawImage(c, 0, 0); this.pad.size(w, Math.round(w * c.height / c.width)); c.width = 0; },
+  async sharp(t = this.tok) { const w = this.px(), { c } = await render(this.p, Math.min(w, 2000)); if (t !== this.tok) return; this.pg.width = c.width; this.pg.height = c.height; if (this.src) this.src.width = 0; this.src = c; this.pg.getContext('2d').drawImage(c, 0, 0); this.pad.size(w, Math.round(w * c.height / c.width)); },
+  // 형광펜을 쪽 그림에 직접 합쳐 화면 합성 부담을 없앤다
+  compose() { if (!this.src?.width || this.src.width !== this.pg.width) return; const g = this.pg.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.drawImage(this.src, 0, 0); if (!O('noInk') && this.pad.objs.some(o => o.t === 'h')) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = .45; g.drawImage(this.hl, 0, 0, this.pg.width, this.pg.height); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; } this.pad.dirty(); },
+  // 지금 보이는 화면을 캔버스 한 장에 옮겨 그린다
+  snap(g, w, hh, r) {
+    if (this.edit || this.paper.classList.contains('veil') || !this.pg.width) return false; const s = this.stage.getBoundingClientRect(), b = this.paper.getBoundingClientRect(), css = e => getComputedStyle(e), X = v => (v - s.left) * r, Y = v => (v - s.top) * r, night = O('night') ? 'invert(.92) hue-rotate(180deg)' : 'none';
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none'; g.fillStyle = css(this.stage).backgroundColor; g.fillRect(0, 0, w, hh); const put = c => { g.filter = night; g.drawImage(c, X(b.left), Y(b.top), b.width * r, b.height * r); g.filter = 'none'; }; put(this.pg);
+    const seen = q => q.bottom > s.top && q.top < s.bottom && q.right > s.left && q.left < s.right, txt = (e, c) => { const n = e.firstChild; if (!n) return; const R = document.createRange(), st = css(e); g.fillStyle = c; g.font = `${st.fontWeight} ${parseFloat(st.fontSize) * r}px ${st.fontFamily}`; g.textBaseline = 'alphabetic'; let line = '', q0 = null; const f = () => { if (line.trim()) { const M = g.measureText(line); g.fillText(line, X(q0.left), Y((q0.top + q0.bottom) / 2) + (M.fontBoundingBoxAscent - M.fontBoundingBoxDescent) / 2); } line = ''; q0 = null; }; for (let i = 0; i < n.length; i++) { R.setStart(n, i); R.setEnd(n, i + 1); const q = R.getBoundingClientRect(); if (q0 && Math.abs(q.top - q0.top) > 3 && q.width) f(); if (!q0 && q.width) q0 = q; line += n.data[i]; } f(); };
+    for (const e of this.lay.children) { const q = e.getBoundingClientRect(); if (!seen(q)) continue; const st = css(e), rr = Math.min(parseFloat(st.borderTopLeftRadius) || 0, q.height / 2) * r; g.beginPath(); g.roundRect(X(q.left), Y(q.top), q.width * r, q.height * r, rr); if (e.classList.contains('open')) { g.setLineDash([4 * r, 3 * r]); g.strokeStyle = st.outlineColor; g.lineWidth = r; g.stroke(); g.setLineDash([]); continue; } g.fillStyle = st.backgroundColor; g.fill(); if (e.classList.contains('pill')) { g.strokeStyle = st.borderTopColor; g.lineWidth = r; g.stroke(); txt(e, st.color); } }
+    if (!O('noInk')) { put(this.ink); for (const e of this.tx.children) if (seen(e.getBoundingClientRect())) txt(e, css(e).color); } return true;
+  },
   boxes() { const H = this.hide(), out = []; (pinfo(this.p).t === 'w' ? AN[this.p] || [] : []).forEach((e, k) => e.boxes.forEach(b => { const g = GRP[b.t] || b.t; if (!H[g]) return; const par = b.t === 'exw' ? 'ex' : b.t === 'kow' ? 'ko' : 0; if (par && H[par] && !this.peek.has(k + par)) return; out.push({ ...b, key: k + g }); })); INK[this.key]?.o.forEach(o => o.t === 'c' && out.push({ t: 'tape', x: o.x, y: o.y / this.A, w: o.w, h: o.h / this.A, key: 'c' + o.i })); return out; },
   anyClosed() { return this.boxes().some(b => !this.peek.has(b.key)); },
   flip() { const bs = this.boxes(); if (this.anyClosed()) { bs.forEach(b => this.peek.add(b.key)); this.boxes().forEach(b => this.peek.add(b.key)); } else this.peek.clear(); this.update(); },
   covers() {
     const f = [], P = v => (v * 100).toFixed(3) + '%'; for (const b of this.boxes()) f.push(h('div', { cls: `cv ${b.t}${this.peek.has(b.key) ? ' open' : ''}`, style: `left:${P(b.x)};top:${P(b.y)};width:${P(b.w)};height:${P(b.h)}` }));
-    const i = pinfo(this.p); if (i.t === 'w' && DAYS[i.d]) (AN[this.p] || []).forEach((e, k) => { const s = W(idAt(this.p, k))?.s || 0; f.push(h('div', { cls: 'pill s' + s, 'data-k': k, style: `top:${P(e.y + .0085)}` }, ST[s])); }); this.lay.replaceChildren(...f);
+    const i = pinfo(this.p); if (i.t === 'w' && DAYS[i.d]) (AN[this.p] || []).forEach((e, k) => { const s = W(idAt(this.p, k))?.s || 0; f.push(h('div', { cls: 'pill s' + s, 'data-k': k, style: `top:${P(e.y + .0085)}` }, ST[s])); }); this.lay.replaceChildren(...f); this.pad?.dirty();
   },
   drawObjs() { this.covers(); const P = v => (v * 100).toFixed(3); this.tx.replaceChildren(...(INK[this.key]?.o || []).filter(o => o.t === 'x' && o.i !== this.editing).map(o => h('div', { cls: 'txo', style: `left:${P(o.x)}%;top:${P(o.y / this.A)}%;max-width:${P(1 - o.x)}%;font-size:${P(o.z)}cqw;color:${o.c}` }, o.s))); },
   tap(p) {
@@ -629,7 +647,7 @@ const book = {
 const TOOLS = [['hand', '보기'], ['pen', '펜'], ['hl', '형광펜'], ['erase', '지우개'], ['tape', '가림 테이프'], ['text', '글상자']];
 let optOpen = false;
 function refreshDock() {
-  if (!book.dock || pbtn.hold) return; const pd = book.pad;
+  if (!book.dock || pbtn.hold) return; book.pad?.dirty(); const pd = book.pad;
   book.dock.replaceChildren(...TOOLS.map(([k, t]) => { const b = ib(k, t, () => { optOpen = tool.k === k ? !optOpen : false; book.edit?.blur(); tool.k = k; refreshDock(); }, { 'aria-pressed': String(tool.k === k), 'data-t': k }); if (k === 'erase') holdErase(b); if (k === 'pen' || k === 'hl') b.append(h('em', { style: `background:${k === 'pen' ? COL[tool.pc] : HCOL[tool.hc]}` })); return b; }), ib('undo', '실행 취소', () => { pd.undo(); refreshDock(); }, { disabled: !pd?.un.length, 'data-t': 'undo' }), ib('redo', '다시 실행', () => { pd.redo(); refreshDock(); }, { disabled: !pd?.re.length, 'data-t': 'redo' }));
   const o = book.opt; o.hidden = !optOpen || tool.k === 'hand'; const hl = tool.k === 'hl', C = hl ? HCOL : COL, c = hl ? 'hc' : 'pc', w = hl ? 'hw' : 'pw', kids = [];
   if (['pen', 'hl', 'text'].includes(tool.k)) kids.push(h('div', { style: 'display:flex' }, C.map((x, i) => h('button', { cls: 'sw', type: 'button', 'aria-label': '색 ' + (i + 1), 'aria-pressed': String(tool[c] === i), onclick: () => { tool[c] = i; refreshDock(); } }, h('i', { style: 'background:' + x })))), h('div', { style: 'display:flex' }, [2, 4, 7, 12].map((x, i) => h('button', { cls: 'wd', type: 'button', 'aria-label': (tool.k === 'text' ? '글자 크기 ' : '굵기 ') + (i + 1), 'aria-pressed': String(tool[w] === i), onclick: () => { tool[w] = i; refreshDock(); } }, h('i', { style: `height:${x}px` })))));
