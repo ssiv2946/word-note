@@ -385,7 +385,7 @@ function analyze(p) {
     return AN[p] = a;
   })().finally(() => delete anP[p]);
 }
-const DAYS = {}, dayP = {}; let idx;
+const DAYS = {}, dayP = {}; let idx, vocab;
 // 책 뒤 색인의 단어 모음. m과 in처럼 헷갈리게 읽힌 철자를 바로잡는 데 쓴다
 const wordIndex = () => idx ||= (async () => { let a = await idb.get('kv', '_idx'); if (!a) { const s = new Set(); for (let p = 519; p <= 546; p++) for (const i of (await (await pdf.getPage(p)).getTextContent()).items) for (const w of i.str.match(/[a-z]{3,}/g) || []) s.add(w); a = [...s]; idb.set('kv', '_idx', a); } return a; })();
 const blur = s => s.toLowerCase().replace(/l/g, 'i').replace(/in|ni|rn|ri|m|n/g, 'm').replace(/i/g, '');
@@ -399,6 +399,8 @@ function loadDay(d, prog) {
     try { const ix = await wordIndex(), set = new Set(ix); for (const x of L) if (!set.has(x.name)) { const b = blur(x.name), lo = x.name.toLowerCase(), c = set.has(lo) ? lo : ix.filter(w => blur(w) === b && dist(w, lo) <= 4 && !/^(ln|nj)/.test(w) && w.length > lo.length).sort((p, q) => q.length - p.length)[0]; if (c !== lo && lo.length > 2 && x.tx.toLowerCase().includes(lo)) continue; if (c && !L.some(y => y.name === c)) x.name = c; else if (/.[A-Z]/.test(x.name)) x.name = lo; } } catch { idx = null; }
     // 예문에 나온 같은 단어로 한 번 더 바로잡기
     try { const set = new Set(await wordIndex()); for (const x of L) { const w = x.bw.toLowerCase(); if (set.has(x.name) || x.name.includes('-') || w.length < 4 || w.startsWith(x.name.toLowerCase())) continue; const c = [w, w.replace(/s$/, ''), w.replace(/d$/, ''), w.replace(/ed$/, ''), w.replace(/ing$/, '')].filter(c => set.has(c) && dist(c, x.name) <= 4).sort((a, b) => a.length - b.length)[0]; if (c && !L.some(y => y.name === c)) x.name = c; } } catch {}
+    // 발음 파일이 있는 단어 목록과 비교해 남은 오타를 고친다
+    if (window.STANDALONE) try { const V = await (vocab ||= fetch('a/list.txt').then(r => r.ok ? r.text() : '').then(t => t.split('\n'))), set = new Set(V); if (V.length > 1000) for (const x of L) { const w = x.name.toLowerCase(); if (set.has(w)) continue; const b = blur(w), c = V.filter(v => blur(v) === b || (w.length > 4 && v.startsWith(w) && v.length - w.length < 3)).sort((p, q) => dist(p, w) - dist(q, w))[0]; if (c) x.name = c; } } catch { vocab = null; }
     return DAYS[d] = L;
   })().finally(() => delete dayP[d]);
 }
