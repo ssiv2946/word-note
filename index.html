@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>단어장 노트</title>
 <meta name="description" content="워드마스터 수능 2000 PDF를 열어 공부하는 노트. 영단어, 뜻, 예문 가리기, 펜과 형광펜 필기, 띄우는 노트, 카드 시험, 오답과 간격 복습, DAY별 진도 기록.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#d5402f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Oswald:wght@600&display=swap">
 <style>
@@ -100,16 +100,38 @@ p{margin:0 0 12px}.dim{color:var(--dim);font-size:14px}
 .fld{display:grid;grid-template-columns:72px 1fr;gap:10px 12px;align-items:center}.fld>span{font-size:14px;color:var(--dim)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg .chip{height:44px}.seg .chip[aria-pressed=true]{--k:var(--redbg);--kt:#fff}
 select.s,input.s{height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bar);padding:0 10px;min-width:0;font-size:16px}
-/* 시험 */
+/* 학습·시험 */
 .quiz{height:100%;display:flex;flex-direction:column}
-.qh{display:flex;align-items:center;gap:8px;padding:4px 8px;background:var(--bar)}.qh .n{margin-left:auto;font:600 17px/1 var(--fd);padding-right:8px}
-.bar{height:5px;background:var(--bar2);display:flex}.bar i{display:block;background:var(--red);height:100%}
-.card{flex:1;overflow:auto;padding:14px}.card .face{max-width:680px;margin:0 auto;background:#fff;color:#222;border-radius:14px;min-height:100%;padding:20px 16px;display:flex;flex-direction:column;gap:14px;justify-content:center}
-.face canvas{max-width:100%;height:auto!important;display:block}.face .q{align-self:center}.face hr{width:100%;border:0;border-top:2px dashed #cfd6dc;margin:4px 0}
-.face input{height:52px;font-size:20px;text-align:center;border:2px solid #b9c2ca;border-radius:10px;width:100%;background:#fff;color:#222}
-.verd{text-align:center;font-weight:600}.verd.ok{color:#1f7a4d}.verd.no{color:#d5402f}
-.gr{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line);justify-content:center}
-.gr .btn{flex:1;max-width:220px;min-height:56px;font-size:17px;padding:0 8px}.g1{background:#d5402f!important;color:#fff;border-color:transparent}.g2{background:#f3bd4a!important;color:#3a2800;border-color:transparent}.g3{background:#1f7a4d!important;color:#fff;border-color:transparent}
+.qh{display:flex;align-items:center;gap:6px;padding:2px 8px;background:var(--bar)}.qh .dim{font-weight:500}.qh .n{margin-left:auto;font:600 17px/1 var(--fd);padding-right:8px}
+.bar{height:4px;background:var(--bar2);display:flex;flex:none}.bar i{display:block;background:var(--red);height:100%}
+.gr{display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line);justify-content:center;align-items:center;flex:none}
+.gr .btn{flex:1;max-width:260px;min-height:50px;padding:0 8px}.g1{background:#d5402f!important;color:#fff;border-color:transparent}.g2{background:#f3bd4a!important;color:#3a2800;border-color:transparent}.g3{background:#1f7a4d!important;color:#fff;border-color:transparent}
+.st3 .btn{max-width:150px}
+.rng{width:100%;margin:0;height:28px;accent-color:var(--red);background:var(--bar);padding:0 14px;flex:none}
+.scroll.pad0{padding:12px}
+.sc{max-width:720px;margin:0 auto;background:#fff;color:#222;border-radius:14px;padding:16px 12px;display:grid;gap:12px;min-height:100%;align-content:start;touch-action:pan-y}
+.sc canvas,.qa canvas,.fb canvas,.pr canvas,.op canvas{max-width:100%;height:auto!important;display:block}
+.pr canvas,.op canvas{mix-blend-mode:multiply}
+.hw{display:flex;align-items:center;justify-content:space-between;gap:12px}.hw canvas{min-width:0}
+.big{flex:none;width:60px;height:60px;border-radius:50%;background:#d5402f;color:#fff;display:grid;place-items:center}.big svg{width:30px;height:30px}.huge{width:104px;height:104px;margin:8px auto}.huge svg{width:52px;height:52px}
+.sec{position:relative;border-radius:8px;display:flex;align-items:flex-start;gap:4px}.sec>canvas{flex:0 1 auto;min-width:0}.sec .ib{color:#5a6670;margin:-8px 0 0 auto}.sec .ib:hover{background:#0000000d}
+.sec.hid{background:var(--k);cursor:pointer}.sec.hid>*{visibility:hidden}
+.src{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.src button{background:var(--bar);padding:12px 4px;font-size:14px;color:var(--dim);display:grid;gap:4px;justify-items:center}.src b{font:600 26px/1 var(--fd);color:var(--ink)}.src button[aria-pressed=true]{background:var(--redbg);color:#fff}.src button[aria-pressed=true] b{color:#fff}
+.md{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:18px 0}
+.md button{background:var(--bar);border:1px solid var(--line);border-radius:12px;padding:11px 14px;text-align:left;display:grid;gap:1px}.md b{font-weight:600}.md small{color:var(--dim);font-size:13px}.md button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}.md button[aria-pressed=true] b{color:var(--red)}
+.qz{flex:1;overflow:auto;background:#fff;color:#222;min-height:0}.qi{max-width:720px;margin:0 auto;padding:16px 24px 20px;display:grid;gap:14px}
+.qa{display:grid;gap:10px;justify-items:start}.qa .hw{width:100%}.qi,.qa,.fb,.sc{grid-template-columns:minmax(0,1fr)}
+.af{display:flex;gap:8px}.af input{flex:1;min-width:0;height:54px;font-size:20px;border:2px solid #b9c2ca;border-radius:10px;background:#fff;color:#222;padding:0 14px}.af input.y{border-color:#1f7a4d;background:#eaf6ef}.af input.x{border-color:#d5402f;background:#fdf0ee}.af .btn{min-height:54px}
+.op{display:grid;gap:8px}.op.bc{grid-template-columns:1fr 1fr}.op:empty,.fb:empty{display:none}
+.op button{min-height:54px;border:1.5px solid #c5cdd4;border-radius:10px;padding:8px 14px;font-size:18px;font-weight:500;text-align:left;color:#222;background:#fff}.op button:disabled{opacity:1}.op button.y{border-color:#1f7a4d;background:#eaf6ef}.op button.x{border-color:#d5402f;background:#fdf0ee}
+.fb{display:grid;gap:10px;border-top:2px dashed #cfd6dc;padding-top:14px}
+.ltr{font-size:26px;font-weight:600;margin:0;letter-spacing:.03em;overflow-wrap:anywhere}.ltr mark{background:#f7c9c2;color:#b02a1b;border-radius:3px}
+.vd{font-weight:600;font-size:18px;padding:0 8px}.vd.y{color:var(--s3)}.vd.x{color:var(--s1)}
+.pl{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pr{background:#fff;color:#222;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;min-height:56px}.pr>.n{width:26px;flex:none;color:#5a6670;font-size:14px}.pr .c{flex:1;min-width:0;display:grid;gap:8px}.pr .ib{color:#5a6670}.pr.on{box-shadow:inset 4px 0 0 #d5402f}.pr.bad{background:#fdf0ee}.pr .an{opacity:.95}
+.ox{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid #1f7a4d;color:#1f7a4d;font-size:20px;font-weight:600}.bad .ox{border-color:#d5402f;color:#fff;background:#d5402f}
+.spk{position:absolute;width:clamp(20px,3.6cqw,34px);aspect-ratio:1;border-radius:50%;background:#fff;border:1px solid #b9c2ca;color:#d5402f;display:grid;place-items:center;pointer-events:none}.spk svg{width:66%;height:66%}
 .score{font:600 64px/1 var(--fd);color:var(--red)}
 .wl{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .wl>div{background:var(--bar);display:flex;align-items:center;min-height:52px}
@@ -159,6 +181,7 @@ textarea.s{width:100%;border:1px solid var(--line);border-radius:10px;background
 <symbol id="eye" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z"/></symbol>
 <symbol id="rs" viewBox="0 0 24 24"><path d="M20 10L10 20M20 16l-4 4"/></symbol>
 <symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol><symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></symbol>
+<symbol id="study" viewBox="0 0 24 24"><path d="M4 7.5L12 4l8 3.5-8 3.500zM7 9.500V15c0 1.500 2.500 3 5 3s5-1.500 5-3V9.500M20 7.500V13"/></symbol><symbol id="play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol><symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol><symbol id="set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0M7 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0"/></symbol>
 <symbol id="mark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></symbol>
 </defs></svg>
 <div id="app"><main id="main"></main><nav id="nav" aria-label="화면"></nav></div>
@@ -208,13 +231,15 @@ function analyzePage(img, words) {
   const xr = (l, xs, xe, thr) => { let a = xe, b = xs; for (let y = l[0]; y <= l[1]; y++) { for (let x = xs; x < a; x++) if (lum(at(x, y)) < thr) { a = x; break; } for (let x = xe - 1; x > b; x--) if (lum(at(x, y)) < thr) { b = x; break; } } return [a, b]; };
   const N = (x0, y0, x1, y1, t, p = 3) => ({ t, x: (x0 - px(p)) / W, y: (y0 - px(p)) / H, w: (x1 - x0 + px(p * 2)) / W, h: (y1 - y0 + px(p * 2)) / H });
   const letters = (l) => { let k = 0, e = 0, first = ''; const yy0 = l[0] / H, yy1 = l[1] / H; const ws = words.filter(w => { const c = w.y + w.h / 2; return c > yy0 - .002 && c < yy1 + .002 && w.x > rx / W - .02; }).sort((a, b) => a.x - b.x); for (const w of ws) { for (const c of w.s) { if (c >= '가' && c <= '힣') k++; else if (/[A-Za-z]/.test(c)) e++; } if (!first && /[A-Za-z]{3}|[가-힣]/.test(w.s)) first = w.s; } return { k, e, first, str: ws.map(w => w.s).join(' ') }; };
+  // 여러 단어가 한 덩어리로 읽혀도 칸과 가장 많이 겹치는 단어를 고른다
+  const wordAt = b => { let best = '', m = 0; for (const w of words) { const c = w.y + w.h / 2; if (c < b.y - .002 || c > b.y + b.h + .002) continue; const u = w.w / w.s.length; for (const k of w.s.matchAll(/[A-Za-z'-]+/g)) { const x = w.x + k.index * u, o = Math.min(x + k[0].length * u, b.x + b.w) - Math.max(x, b.x); if (o > m) { m = o; best = k[0]; } } } return best; };
   const reds = (l, t) => { const out = []; let s = -1, gap = 0, e = 0; for (let x = rx; x < rr; x++) { let n = 0; for (let y = l[0]; y <= l[1]; y++) if (isRed(at(x, y))) n++; if (n > 0) { if (s < 0) s = x; e = x; gap = 0; } else if (s >= 0 && ++gap > px(7)) { if (e - s > px(5)) out.push(N(s, l[0], e, l[1], t, 2)); s = -1; } } if (s >= 0 && e - s > px(5)) out.push(N(s, l[0], e, l[1], t, 2)); return out; };
   return rules.map((r, i) => {
     const end = i + 1 < rules.length ? rules[i + 1] - px(10) : y1, boxes = [];
     let noteY = end;
     for (let y = r; y < end; y++) { let n = 0; for (let x = lx; x < W * .6; x += 2) if (isPurple(at(x, y))) n++; if (n > px(22)) { noteY = y - 1; break; } }
     const L = lines(r + px(7), noteY, rx, rr, 165, px(3));
-    let state = 0, redEx = false; let tx = ''; const seen = { mean: 0, ex: 0, ko: 0 };
+    let state = 0, redEx = false; let tx = '', mt = '', kt = '', bw = ''; const seen = { mean: 0, ex: 0, ko: 0 };
     L.forEach((l, j) => {
       const c = letters(l); let teal = 0; for (let y = l[0]; y <= l[1]; y += 2) for (let x = rx; x < rx + px(60); x += 2) if (isTeal(at(x, y))) teal++;
       if (j === 1 && reds(l, 'x').length) redEx = true;
@@ -224,16 +249,16 @@ function analyzePage(img, words) {
       else if (state === 0) { if (c.k > c.e) t = 'mean'; else state = 1; }
       else if (state === 1) { const rd = j > 1 && reds(l, 'x').length > 0; if ((c.k > c.e * .8 && c.k > 1) || (redEx && rd && c.k > 0)) state = 2; else if (rd) redEx = true; }
       else if (state === 2) { if (/^[A-Za-z]{3}/.test(c.first) && c.e >= c.k * .5) state = 3; }
-      t = t || ['mean', 'ex', 'ko', 'der'][state]; seen[t]++; if (t === 'ex') tx += ' ' + c.str;
+      t = t || ['mean', 'ex', 'ko', 'der'][state]; seen[t]++; if (t === 'ex') tx += ' ' + c.str; else if (t === 'mean') mt += ' ' + c.str; else if (t === 'ko') kt += ' ' + c.str;
       const [a, b] = xr(l, rx, rr, 185); boxes.push(N(a, l[0], b, l[1], t));
-      if (t === 'ex') boxes.push(...reds(l, 'exw')); if (t === 'ko') boxes.push(...reds(l, 'kow'));
+      if (t === 'ex') { const R = reds(l, 'exw'); boxes.push(...R); if (!bw && R[0]) bw = wordAt(R[0]); } if (t === 'ko') boxes.push(...reds(l, 'kow'));
     });
     if (noteY < end - px(8)) { const n = lines(noteY + px(2), end, lx, rr, 190, px(3)); if (n.length) { const a = n[0][0], b = n[n.length - 1][1]; const [p, q] = xr([a, b], lx, rr, 190); boxes.push(N(p, a, q, b, 'note')); } }
     // 왼쪽 단: 번호 줄, 영단어, 발음
     const LL = lines(r - px(7), Math.min(noteY, r + px(78)), lx, rx - px(6), 150, px(2)).slice(0, 4); let word = null;
     const big = LL.filter((l, j) => j > 0 || l[0] > r + px(8)); if (big.length) { const a = big[0], z = big[1] && big[1][0] - a[1] < px(16) ? big[1] : a; const [p, q] = xr([a[0], z[1]], lx, rx - px(4), 170); word = N(p, a[0], q, z[1], 'word', 4); word.y -= px(5) / H; word.h += px(5) / H; boxes.unshift(word); word.head = N(p, a[0], q, a[1], 'word', 2); }
     let name = ''; if (word) { const h = word.head; const cand = words.filter(w => { const cy = w.y + w.h / 2; return cy > h.y - .003 && cy < h.y + h.h + .003 && w.x < rx / W - .01 && w.x > lx / W; }).sort((a, b) => a.x - b.x); name = cand.map(w => w.s).join('').replace(/[^A-Za-z-]/g, ''); delete word.head; }
-    return { y: (r - px(9)) / H, end: end / H, rx: rx / W, name, tx, boxes };
+    return { y: (r - px(9)) / H, end: end / H, rx: rx / W, name, tx, mt, kt, bw, boxes };
   });
 }
 const $ = s => document.querySelector(s);
@@ -356,7 +381,7 @@ function analyze(p) {
   if (AN[p]) return Promise.resolve(AN[p]);
   return anP[p] ||= (async () => {
     let a = await idb.get('an', p);
-    if (!a) { const { c, g, v, pg } = await render(p, 830); const tc = await pg.getTextContent(); const ws = tc.items.filter(i => i.str.trim()).map(i => { const t = pdfjsLib.Util.transform(v.transform, i.transform), hh = Math.hypot(t[2], t[3]); return { s: i.str, x: t[4] / v.width, y: (t[5] - hh * .8) / v.height, w: i.width * v.scale / v.width, h: hh / v.height }; }); a = analyzePage(g.getImageData(0, 0, c.width, c.height), ws); c.width = 0; idb.set('an', p, a); }
+    if (!a || (a.length && a[0].mt === undefined)) { const { c, g, v, pg } = await render(p, 830); const tc = await pg.getTextContent(); const ws = tc.items.filter(i => i.str.trim()).map(i => { const t = pdfjsLib.Util.transform(v.transform, i.transform), hh = Math.hypot(t[2], t[3]); return { s: i.str, x: t[4] / v.width, y: (t[5] - hh * .8) / v.height, w: i.width * v.scale / v.width, h: hh / v.height }; }); a = analyzePage(g.getImageData(0, 0, c.width, c.height), ws); c.width = 0; idb.set('an', p, a); }
     return AN[p] = a;
   })().finally(() => delete anP[p]);
 }
@@ -368,22 +393,24 @@ const dist = (a, b) => { const m = [...Array(b.length + 1).keys()]; for (let i =
 function loadDay(d, prog) {
   if (DAYS[d]) return Promise.resolve(DAYS[d]);
   return dayP[d] ||= (async () => {
-    const L = []; for (let i = 0; i < 7; i++) { prog?.(i); const p = 16 + 10 * (d - 1) + i; (await analyze(p)).forEach((e, k) => L.push({ p, k, name: e.name, tx: e.tx })); }
+    const L = []; for (let i = 0; i < 7; i++) { prog?.(i); const p = 16 + 10 * (d - 1) + i; (await analyze(p)).forEach((e, k) => L.push({ p, k, name: e.name, tx: e.tx || '', mt: e.mt || '', kt: e.kt || '', bw: e.bw || '' })); }
     // 글자 인식 오류 줄이기: DAY 목록 쪽의 단어와 비교
     try { const t = await (await pdf.getPage(15 + 10 * (d - 1))).getTextContent(); const cand = t.items.map(i => i.str.trim()).filter(s => /^[A-Za-z]{3,}$/.test(s)); L.forEach(x => { if (cand.includes(x.name)) return; const c = cand.find(c => dist(c, x.name) <= 2 && c.length > 4 && !L.some(y => y !== x && y.name === c)); if (c) { const v = n => (x.tx.toLowerCase().includes(n.toLowerCase().slice(0, -1)) ? 2 : 0) + (/^[a-z]+$/.test(n) ? 1 : 0); if (v(c) > v(x.name) || (v(c) === v(x.name) && c.length < x.name.length)) x.name = c; } }); } catch {}
     try { const ix = await wordIndex(), set = new Set(ix); for (const x of L) if (!set.has(x.name)) { const b = blur(x.name), lo = x.name.toLowerCase(), c = set.has(lo) ? lo : ix.filter(w => blur(w) === b && dist(w, lo) <= 4 && !/^(ln|nj)/.test(w) && w.length > lo.length).sort((p, q) => q.length - p.length)[0]; if (c !== lo && lo.length > 2 && x.tx.toLowerCase().includes(lo)) continue; if (c && !L.some(y => y.name === c)) x.name = c; else if (/.[A-Z]/.test(x.name)) x.name = lo; } } catch { idx = null; }
+    // 예문에 나온 같은 단어로 한 번 더 바로잡기
+    try { const set = new Set(await wordIndex()); for (const x of L) { const w = x.bw.toLowerCase(); if (set.has(x.name) || x.name.includes('-') || w.length < 4 || w.startsWith(x.name.toLowerCase())) continue; const c = [w, w.replace(/s$/, ''), w.replace(/d$/, ''), w.replace(/ed$/, ''), w.replace(/ing$/, '')].filter(c => set.has(c) && dist(c, x.name) <= 4).sort((a, b) => a.length - b.length)[0]; if (c && !L.some(y => y.name === c)) x.name = c; } } catch {}
     return DAYS[d] = L;
   })().finally(() => delete dayP[d]);
 }
 const idAt = (p, k) => { const i = pinfo(p), L = DAYS[i.d]; return L ? (i.d - 1) * 40 + L.findIndex(x => x.p === p && x.k === k) + 1 : 0; };
 const ref = id => DAYS[dayOf(id)]?.[(id - 1) % 40];
 const nameOf = id => W(id)?.nm || ref(id)?.name || '';
-async function crop(id, types, scale = 1, mask) {
+async function crop(id, types, scale = 1, mask, maxW) {
   const r = ref(id); if (!r) return null; const e = AN[r.p][r.k], src = await pageImg(r.p), bs = e.boxes.filter(b => types.includes(b.t)); if (!bs.length) return null;
   const x0 = Math.min(...bs.map(b => b.x)), y0 = Math.min(...bs.map(b => b.y)), x1 = Math.max(...bs.map(b => b.x + b.w)), y1 = Math.max(...bs.map(b => b.y + b.h)), cw = src.width, ch = src.height;
   const c = h('canvas', { role: 'img', 'aria-label': mask ? '빈칸이 있는 예문' : '책에서 잘라 낸 부분' }); c.width = Math.ceil((x1 - x0) * cw); c.height = Math.ceil((y1 - y0) * ch); const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, x0 * cw, y0 * ch, c.width, c.height, 0, 0, c.width, c.height);
   if (mask) for (const b of e.boxes.filter(b => b.t === mask)) { g.fillStyle = '#f2b3a8'; g.fillRect((b.x - x0) * cw, (b.y - y0) * ch, b.w * cw, b.h * ch); }
-  const room = Math.min(innerWidth, 720) - 64, big = Math.round(c.width / 1250 * 830 * scale);
+  const room = maxW || Math.min(innerWidth, 720) - 64, big = Math.round(c.width / 1250 * 830 * scale);
   if (big > room * 1.15 && types.some(t => t === 'ex' || t === 'ko')) return reflow(c, bs.filter(b => b.t === 'ex' || b.t === 'ko').map(b => [(b.x - x0) * cw, (b.y - y0) * ch, b.w * cw, b.h * ch, b.t]), room, scale, c.getAttribute('aria-label'));
   c.style.width = big + 'px'; return c;
 }
@@ -396,7 +423,7 @@ function reflow(c, lines, room, scale, label) {
     const gaps = []; for (let i = 0, z = -1; i < w2; i++) if (col[i]) { if (z >= 0 && i - z > 1) gaps.push(i - z - 1); z = i; }
     // 줄마다 글자 사이와 낱말 사이의 간격이 달라, 간격이 가장 크게 벌어지는 지점을 기준으로 나눈다
     const sg = gaps.filter(x => x < 40).sort((p, q) => p - q); let G = 7, bj = 0; for (let i = 1; i < sg.length; i++) { const jump = sg[i] / (sg[i - 1] + 1.5); if (sg[i] >= 5 && sg[i] <= 24 && jump > bj) { bj = jump; G = sg[i]; } }
-    let s = -1, e = 0; const put = () => items.push([X + s, Y, e - s + 1, h2]); for (let i = 0; i < w2; i++) if (col[i]) { if (s >= 0 && i - e - 1 >= G) { put(); s = -1; } if (s < 0) s = i; e = i; } if (s >= 0) put();
+    let s = -1, e = 0; const cut = (a, b) => { if (b - a + 1 <= max) return items.push([X + a, Y, b - a + 1, h2]); let g = 0, x = 0, y = 0; for (let i = a, z = a; i <= b; i++) if (col[i]) { if (i - z > g && z > a + 20) { g = i - z; x = z; y = i; } z = i; } if (g < 2) return items.push([X + a, Y, b - a + 1, h2]); cut(a, x); cut(y, b); }, put = () => cut(s, e); for (let i = 0; i < w2; i++) if (col[i]) { if (s >= 0 && i - e - 1 >= G) { put(); s = -1; } if (s < 0) s = i; e = i; } if (s >= 0) put();
   }
   const pos = []; let x = 0, y = 0, row = 0; for (const it of items) { if (!it) { y += row + 16; x = 0; row = 0; continue; } if (x && x + it[2] > max) { y += row + 8; x = 0; row = 0; } pos.push([it, x, y]); x += it[2] + 10; row = Math.max(row, it[3]); }
   const o = h('canvas', { role: 'img', 'aria-label': label }); o.width = Math.ceil(max); o.height = Math.ceil(y + row); const q = o.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, o.width, o.height); for (const [i, a, b] of pos) q.drawImage(c, i[0], i[1], i[2], i[3], a, b, i[2], i[3]); o.style.width = Math.round(room) + 'px'; return o;
@@ -405,8 +432,18 @@ function reflow(c, lines, room, scale, label) {
 /* ── 발음 듣기 ── */
 const voice = { t: null, web: false }; (async () => { let t = null; try { t = window.claude?.use ? await claude.use('tts') : null; } catch {} voice.t = t; voice.web = !t && 'speechSynthesis' in window; if (view === 'list' || view === 'test') refresh(); })();
 const canSay = () => voice.t || voice.web;
-function say(s) { if (!s) return; if (voice.t) voice.t.speak(s, { language: 'en', rate: .9 }).catch(e => { if (e?.code === 'not_granted') { voice.t = null; } else if (e?.code !== 'stopped') toast('발음 재생 실패'); }); else if (voice.web) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = 'en-US'; u.rate = .85; speechSynthesis.speak(u); } }
-const sayBtn = id => canSay() ? ib('say', nameOf(id) + ' 발음 듣기', () => say(nameOf(id))) : null;
+let sayTok = 0;
+// 끝까지 읽으면 끝나는 약속을 돌려준다
+function speak(s, lang = 'en') {
+  const my = ++sayTok; if (!s) return Promise.resolve(); const rate = O('rate') || .85;
+  if (voice.t) return voice.t.speak(s, { language: lang, rate }).catch(e => { if (e?.code === 'not_granted') voice.t = null; });
+  if (!voice.web) return Promise.resolve();
+  return new Promise(ok => { const y = speechSynthesis; y.cancel(); const u = new SpeechSynthesisUtterance(s), L = lang === 'ko' ? 'ko-KR' : O('acc') || 'en-US'; u.lang = L; const vs = y.getVoices(), v = vs.find(v => v.lang.replace('_', '-') === L) || vs.find(v => v.lang.startsWith(L.slice(0, 2))); if (v) u.voice = v; u.rate = lang === 'ko' ? 1 : rate; const t = setTimeout(ok, 1500 + s.length * 160); u.onend = u.onerror = () => { clearTimeout(t); ok(); }; setTimeout(() => my === sayTok ? y.speak(u) : ok(), 30); });
+}
+const hush = () => { sayTok++; if (voice.t) voice.t.stop().catch(() => {}); else if (voice.web) speechSynthesis.cancel(); };
+const say = s => { speak(s); };
+const exOf = id => (ref(id)?.tx || '').replace(/\s+\d[\ds ]{0,3}\s*(모|수|평|학|경).*$/, '').replace(/\s+([.,!?])/g, '$1').trim();
+const sayBtn = id => canSay() ? ib('say', nameOf(id) + ' 발음 듣기', e => { e.stopPropagation(); say(nameOf(id)); }) : null;
 
 /* ── 필기판: 책 쪽과 노트가 함께 쓴다 ── */
 const COL = ['#1f2933', '#d5402f', '#1f5fbf', '#1f7a4d', '#8a3fb0', '#f3a712'], HCOL = ['#ffe14d', '#7fe08a', '#7cd3ff', '#ffa3c4', '#ffb46b', '#c9b3ff'], PW = [1.4, 2.2, 3.4, 6], HW = [14, 22, 34, 50];
@@ -533,10 +570,10 @@ class Pad {
 }
 
 /* ── 화면 전환 ── */
-const NAV = [['book', '책'], ['test', '시험'], ['list', '단어장'], ['stat', '기록']];
+const NAV = [['study', '학습'], ['test', '시험'], ['book', '책'], ['list', '단어장'], ['stat', '기록']];
 function drawNav() { const n = pdf ? due().length : 0; $('#nav').hidden = !pdf || !!quiz; $('#nav').replaceChildren(...NAV.map(([k, t]) => h('button', { type: 'button', 'aria-current': view === k ? 'page' : null, onclick: () => go(k) }, ic(k), t, k === 'test' && n ? h('b', { 'aria-label': '오늘 복습 ' + n + '개' }, n) : null))); }
-function go(v) { if (view === 'book' && v !== 'book') book.leave(); view = v; quiz = null; refresh(true); }
-function refresh(force) { document.body.dataset.view = quiz ? 'quiz' : view; drawNav(); if (!pdf) return drawOpen(); if (quiz && !force) return; const m = $('#main'), sc = m.querySelector('.scroll')?.scrollTop; if (view === 'book') { if (!m.querySelector('.stage') || force) book.mount(m); else book.update(); } else { const a = document.activeElement; if (!force && a && m.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; m.replaceChildren({ test: viewTest, list: viewList, stat: viewStat }[view]()); const s = m.querySelector('.scroll'); if (s && sc && !force) s.scrollTop = sc; } }
+function go(v) { if (view === 'book' && v !== 'book') book.leave(); if (v !== 'study') study.stop(); view = v; quiz = null; if (v !== 'test') O('v', v); refresh(true); }
+function refresh(force) { document.body.dataset.view = quiz ? 'quiz' : view; drawNav(); if (!pdf) return drawOpen(); if (quiz && !force) return; const m = $('#main'), sc = m.querySelector('.scroll')?.scrollTop; if (view === 'book') { if (!m.querySelector('.stage') || force) book.mount(m); else book.update(); } else { const a = document.activeElement; if (!force && a && m.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; m.replaceChildren({ study: viewStudy, test: viewTest, list: viewList, stat: viewStat }[view]()); const s = m.querySelector('.scroll'); if (s && sc && !force) s.scrollTop = sc; } }
 let opening = '';
 function drawOpen(err) {
   $('#nav').hidden = true; const drag = e => { e.preventDefault(); v.classList.add('drag'); };
@@ -549,7 +586,7 @@ async function pick(f, saved) {
   opening = '여는 중'; const had = pdf; pdf = null; drawOpen();
   try { await openBlob(f); } catch (e) { pdf = null; opening = ''; if (saved) await idb.del('files', 'pdf'); return drawOpen(e?.name === 'InvalidPDFException' ? '열 수 없는 파일' : e?.message || '열기 실패'); }
   opening = ''; if (!saved) { const old = await idb.get('kv', '_pdf'); if (old && (old.size !== f.size || old.n !== total)) { for (const k in AN) delete AN[k]; for (const k in DAYS) delete DAYS[k]; for (const k of (await idb.all('an')).keys()) idb.del('an', k); } idb.set('kv', '_pdf', { size: f.size, n: total }); }
-  view = 'book'; refresh(true); if (!isWM) toast('자동 가리기를 지원하지 않는 PDF');
+  view = isWM ? O('v') || 'study' : 'book'; refresh(true); if (!isWM) toast('자동 가리기를 지원하지 않는 PDF');
   if (!saved) { try { navigator.storage?.persist?.(); } catch {} idb.set('files', 'pdf', f).then(r => r || toast('저장 공간 부족: PDF를 보관하지 못함')).catch(() => toast('저장 공간 부족: PDF를 보관하지 못함')); }
 }
 $('#file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) pick(f); });
@@ -614,7 +651,7 @@ const book = {
     if (this.edit || this.paper.classList.contains('veil') || !this.pg.width) return false; const s = this.stage.getBoundingClientRect(), b = this.paper.getBoundingClientRect(), css = e => getComputedStyle(e), X = v => (v - s.left) * r, Y = v => (v - s.top) * r, night = O('night') ? 'invert(.92) hue-rotate(180deg)' : 'none';
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none'; g.fillStyle = css(this.stage).backgroundColor; g.fillRect(0, 0, w, hh); const put = c => { g.filter = night; g.drawImage(c, X(b.left), Y(b.top), b.width * r, b.height * r); g.filter = 'none'; }; put(this.pg);
     const seen = q => q.bottom > s.top && q.top < s.bottom && q.right > s.left && q.left < s.right, txt = (e, c) => { const n = e.firstChild; if (!n) return; const R = document.createRange(), st = css(e); g.fillStyle = c; g.font = `${st.fontWeight} ${parseFloat(st.fontSize) * r}px ${st.fontFamily}`; g.textBaseline = 'alphabetic'; let line = '', q0 = null; const f = () => { if (line.trim()) { const M = g.measureText(line); g.fillText(line, X(q0.left), Y((q0.top + q0.bottom) / 2) + (M.fontBoundingBoxAscent - M.fontBoundingBoxDescent) / 2); } line = ''; q0 = null; }; for (let i = 0; i < n.length; i++) { R.setStart(n, i); R.setEnd(n, i + 1); const q = R.getBoundingClientRect(); if (q0 && Math.abs(q.top - q0.top) > 3 && q.width) f(); if (!q0 && q.width) q0 = q; line += n.data[i]; } f(); };
-    for (const e of this.lay.children) { const q = e.getBoundingClientRect(); if (!seen(q)) continue; const st = css(e), rr = Math.min(parseFloat(st.borderTopLeftRadius) || 0, q.height / 2) * r; g.beginPath(); g.roundRect(X(q.left), Y(q.top), q.width * r, q.height * r, rr); if (e.classList.contains('open')) { g.setLineDash([4 * r, 3 * r]); g.strokeStyle = st.outlineColor; g.lineWidth = r; g.stroke(); g.setLineDash([]); continue; } g.fillStyle = st.backgroundColor; g.fill(); if (e.classList.contains('pill')) { g.strokeStyle = st.borderTopColor; g.lineWidth = r; g.stroke(); txt(e, st.color); } }
+    for (const e of this.lay.children) { const q = e.getBoundingClientRect(); if (!seen(q) || e.classList.contains('spk')) continue; const st = css(e), rr = Math.min(parseFloat(st.borderTopLeftRadius) || 0, q.height / 2) * r; g.beginPath(); g.roundRect(X(q.left), Y(q.top), q.width * r, q.height * r, rr); if (e.classList.contains('open')) { g.setLineDash([4 * r, 3 * r]); g.strokeStyle = st.outlineColor; g.lineWidth = r; g.stroke(); g.setLineDash([]); continue; } g.fillStyle = st.backgroundColor; g.fill(); if (e.classList.contains('spk')) continue; if (e.classList.contains('pill')) { g.strokeStyle = st.borderTopColor; g.lineWidth = r; g.stroke(); txt(e, st.color); } }
     if (!O('noInk')) { put(this.ink); for (const e of this.tx.children) if (seen(e.getBoundingClientRect())) txt(e, css(e).color); } return true;
   },
   boxes() { const H = this.hide(), out = []; (pinfo(this.p).t === 'w' ? AN[this.p] || [] : []).forEach((e, k) => e.boxes.forEach(b => { const g = GRP[b.t] || b.t; if (!H[g]) return; const par = b.t === 'exw' ? 'ex' : b.t === 'kow' ? 'ko' : 0; if (par && H[par] && !this.peek.has(k + par)) return; out.push({ ...b, key: k + g }); })); INK[this.key]?.o.forEach(o => o.t === 'c' && out.push({ t: 'tape', x: o.x, y: o.y / this.A, w: o.w, h: o.h / this.A, key: 'c' + o.i })); return out; },
@@ -622,12 +659,13 @@ const book = {
   flip() { const bs = this.boxes(); if (this.anyClosed()) { bs.forEach(b => this.peek.add(b.key)); this.boxes().forEach(b => this.peek.add(b.key)); } else this.peek.clear(); this.update(); },
   covers() {
     const f = [], P = v => (v * 100).toFixed(3) + '%'; for (const b of this.boxes()) f.push(h('div', { cls: `cv ${b.t}${this.peek.has(b.key) ? ' open' : ''}`, style: `left:${P(b.x)};top:${P(b.y)};width:${P(b.w)};height:${P(b.h)}` }));
-    const i = pinfo(this.p); if (i.t === 'w' && DAYS[i.d]) (AN[this.p] || []).forEach((e, k) => { const s = W(idAt(this.p, k))?.s || 0; f.push(h('div', { cls: 'pill s' + s, 'data-k': k, style: `top:${P(e.y + .0085)}` }, ST[s])); }); this.lay.replaceChildren(...f); this.pad?.dirty();
+    const i = pinfo(this.p); if (i.t === 'w' && DAYS[i.d]) (AN[this.p] || []).forEach((e, k) => { const s = W(idAt(this.p, k))?.s || 0; const w = e.boxes.find(b => b.t === 'word'); if (w && canSay()) f.push(h('div', { cls: 'spk', 'data-k': k, style: `left:${P(Math.min(w.x + w.w + .006, e.rx - .045))};top:${P(w.y)}` }, ic('say'))); f.push(h('div', { cls: 'pill s' + s, 'data-k': k, style: `top:${P(e.y + .0085)}` }, ST[s])); }); this.lay.replaceChildren(...f); this.pad?.dirty();
   },
   drawObjs() { this.covers(); const P = v => (v * 100).toFixed(3); this.tx.replaceChildren(...(INK[this.key]?.o || []).filter(o => o.t === 'x' && o.i !== this.editing).map(o => h('div', { cls: 'txo', style: `left:${P(o.x)}%;top:${P(o.y / this.A)}%;max-width:${P(1 - o.x)}%;font-size:${P(o.z)}cqw;color:${o.c}` }, o.s))); },
   tap(p) {
     const r = this.paper.getBoundingClientRect(), X = r.left + p[0] * r.width, Y = r.top + p[1] * r.width;
     for (const e of this.lay.querySelectorAll('.pill')) { const q = e.getBoundingClientRect(); if (X > q.left - 10 && X < q.right + 14 && Y > q.top - 10 && Y < q.bottom + 6) { const id = idAt(this.p, +e.dataset.k); mark(id, ((W(id)?.s || 0) + 1) % 4); this.covers(); drawNav(); return; } }
+    for (const e of this.lay.querySelectorAll('.spk')) { const q = e.getBoundingClientRect(); if (X > q.left - 6 && X < q.right + 10 && Y > q.top - 8 && Y < q.bottom + 10) { say(nameOf(idAt(this.p, +e.dataset.k))); return; } }
     const y = p[1] / this.A, inn = (b, m = .006) => p[0] > b.x - m && p[0] < b.x + b.w + m && y > b.y - m / 2 && y < b.y + b.h + m / 2, bs = this.boxes().reverse(), b = bs.find(b => inn(b) && !this.peek.has(b.key)) || bs.find(b => inn(b)); 
     if (b) { this.peek.has(b.key) ? this.peek.delete(b.key) : this.peek.add(b.key); this.update(); return; }
     const k = (pinfo(this.p).t === 'w' ? AN[this.p] || [] : []).findIndex(e => e.boxes.some(b => b.t === 'word' && inn(b, .02))); if (k >= 0) { const id = idAt(this.p, k); id ? wordSheet(id) : toast('읽는 중'); }
@@ -677,7 +715,7 @@ function daySheet() {
 }
 function moreSheet() {
   const b = (t, v, f) => h('button', { type: 'button', onclick: f }, t, v ? h('span', {}, v) : null), i = pinfo(book.p);
-  sheet('더보기', h('div', { cls: 'mn' }, b('종이 어둡게', O('night') ? '켜짐' : '꺼짐', () => { O('night', !O('night')); moreSheet(); }), b('화면에 맞추기', Math.round(book.z * 100) + '%', () => { dlg.close(); book.setZoom(1); book.sharp(); }), i.d ? b(`DAY ${i.d} 시험 보기`, '', () => { dlg.close(); cfg.from = cfg.to = i.d; go('test'); }) : null, i.d ? canSay() ? b(`DAY ${i.d} 단어 읽어 주기`, '', () => readDay(i.d)) : null : null, b('다른 PDF 열기', '', () => { dlg.close(); $('#file').click(); })), window.STANDALONE ? null : h('p', { cls: 'dim', id: 'syncs', style: 'margin:12px 0 0' }, syncText()));
+  sheet('더보기', h('div', { cls: 'mn' }, b('종이 어둡게', O('night') ? '켜짐' : '꺼짐', () => { O('night', !O('night')); moreSheet(); }), b('화면에 맞추기', Math.round(book.z * 100) + '%', () => { dlg.close(); book.setZoom(1); book.sharp(); }), i.d ? b(`DAY ${i.d} 시험 보기`, '', () => { dlg.close(); cfg.from = cfg.to = i.d; cfg.src = 'day'; go('test'); }) : null, i.d ? canSay() ? b(`DAY ${i.d} 단어 읽어 주기`, '', () => readDay(i.d)) : null : null, b('다른 PDF 열기', '', () => { dlg.close(); $('#file').click(); })), window.STANDALONE ? null : h('p', { cls: 'dim', id: 'syncs', style: 'margin:12px 0 0' }, syncText()));
 }
 let reading = 0;
 async function readDay(d) { dlg.close(); if (voice.t?.active()) return voice.t.stop().catch(() => {}); const L = await loadDay(d), my = ++reading; if (voice.t) { voice.t.speak(L.slice(0, 40).map((x, i) => ({ text: nameOf((d - 1) * 40 + i + 1), gapBeforeMs: 1200 })), { language: 'en', rate: .9 }).catch(() => {}); return; } if (speechSynthesis.speaking) return speechSynthesis.cancel(); for (let i = 1; i <= L.length && my === reading; i++) { const u = new SpeechSynthesisUtterance(nameOf((d - 1) * 40 + i)); u.lang = 'en-US'; u.rate = .8; speechSynthesis.speak(u); } }
@@ -713,62 +751,162 @@ const fnote = {
 { const show = book.show; book.show = function () { const r = show.call(this); if (fnote.open && !fnote.mini && fnote.k() !== fnote.shown) fnote.draw(); return r; }; }
 addEventListener('resize', () => fnote.open && fnote.el?.isConnected && fnote.place(fnote.pos()));
 
+/* ── 뜻 글자 다루기: 스캔 글자에서 뜻만 골라 채점에 쓴다 ── */
+function senses(id) {
+  const r = ref(id); if (!r) return []; let s = ' ' + (W(id)?.mm || r.mt).replace(/[（]/g, '(').replace(/[）]/g, ')').replace(/\[[^\]가-힣]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/[~～]/g, '');
+  s = s.replace(/(^|[\s,.])(?:[O0○◎□@®©aGn]\)?)+(?=\s|[가-힣])/g, '$1,'); const out = [];
+  for (let x of s.split(/[,，.．、;/·・|]/)) { x = x.replace(/\s+/g, ' ').trim(); const m = x.match(/^(.*?)\[([가-힣 ]+)\](.*)$/); for (const y of m ? [m[1] + m[3], m[1].replace(new RegExp(`.{${Math.min(m[2].length, m[1].length)}}$`), m[2]) + m[3]] : [x]) { const z = y.replace(/[^가-힣 ]/g, '').trim(); if (z && !out.includes(z)) out.push(z); } }
+  return out;
+}
+const SUF = /(하게하다|하다|되다|시키다|당하다|스러운|스럽다|스럽게|로운|롭다|롭게|적인|적으로|하는|하게|되는|하기|이다|한|된|의|인|은|는|을|를|로|게|히|다|기|함|음|적|이)$/;
+const stem = s => { const m = s.match(SUF); return m && s.length - m[0].length >= (m[0].length > 1 ? 1 : 2) ? s.slice(0, -m[0].length) : s; };
+function koOk(a, c0) {
+  let c = c0; a = a.replace(/[^가-힣]/g, ''); c = c.replace(/\s/g, ''); if (!a) return false; if (a === c || stem(a) === stem(c)) return true; const g = c0.trim().match(/^(\S+?)[을를]? (주다|하다|가하다|미치다|끼치다|가지다|내다|받다)$/); if (g && stem(a) === stem(g[1])) return true;
+  if (a.length > 1 && c.length > 1 && (c.startsWith(stem(a)) && stem(a).length >= 2 && stem(a).length >= c.length * .5 || a.startsWith(stem(c)) && stem(c).length >= 2)) return true;
+  const x = a.normalize('NFD'), y = c.normalize('NFD'); return a.length > 1 && 1 - dist(x, y) / Math.max(x.length, y.length) >= .82;
+}
+// 보기는 품사가 같은 단어에서 고른다
+const pos = id => { const s = senses(id)[0] || ''; return /다$/.test(s) ? 'v' : /(의|한|인|는|된|운)$/.test(s) && s.length > 2 ? 'a' : /게$|히$/.test(s) ? 'd' : 'n'; };
+const enKey = s => s.toLowerCase().replace(/[^a-z]/g, '');
+// 예문 속 빈칸에 실제로 들어 있는 꼴 (provide → provides)
+function blankOf(id) { const n = enKey(nameOf(id)), r = ref(id), t = (r.tx.match(/[A-Za-z'-]+/g) || []).map(enKey), k = n.slice(0, Math.max(3, n.length - 2)); let b = enKey(r.bw); if (b.length > 2 && !b.startsWith(n[0])) { if ((n[0] + b).startsWith(k)) b = n[0] + b; else if (n.endsWith(b)) b = n; } if (b && b.startsWith(k.slice(0, 3))) return b; return t.find(w => w.startsWith(k)) || t.find(w => w.startsWith(n.slice(0, 3)) && dist(w, n) <= 3) || (b.length > 2 ? b : n); }
+const box = () => Math.min(($('#main')?.clientWidth || innerWidth), 720) - 48;
+
+/* ── 학습: 옆에 띄워 두고 넘겨 보는 단어 카드 ── */
+const LSEC = [['mean', '뜻', ['mean'], 1.2], ['ex', '예문', ['ex'], 1.1], ['ko', '해석', ['ko'], 1.1], ['der', '파생어', ['der'], 1.05]];
+const study = {
+  on: false, tok: 0, seen: new Set(),
+  get d() { return O('sd') || (fresh()[0] ? dayOf(fresh()[0]) : 1); }, get i() { return O('si') || 0; }, get id() { return (this.d - 1) * 40 + this.i + 1; },
+  set(d, i) { O('sd', d); O('si', i); this.seen.clear(); refresh(true); },
+  go(k) { let d = this.d, i = this.i + k; if (i > 39) { if (d === 50) return; d++; i = 0; } if (i < 0) { if (d === 1) return; d--; i = 39; } this.set(d, i); },
+  stop() { this.on = false; this.tok++; hush(); this.lock?.release?.().catch(() => {}); this.lock = null; },
+  // 자동 재생: 발음 → 잠시 뒤 뜻 공개 → 다음 단어
+  async run() {
+    if (this.on) { this.stop(); return refresh(true); } this.on = true; const my = ++this.tok; try { this.lock = await navigator.wakeLock?.request('screen'); } catch {} let from = this.d;
+    while (this.on && my === this.tok) { act = Date.now(); this.hold = true; this.seen.clear(); refresh(true); const id = this.id, g = (O('gap') || 4) * 1000; for (let r = 0; r < (O('rep') || 2) && my === this.tok; r++) { await speak(nameOf(id)); await sleep(500); } if (my !== this.tok) return; await sleep(g); if (my !== this.tok) return; this.hold = false; this.paint(); if (O('rk')) await speak(senses(id).slice(0, 3).join(', '), 'ko'); await sleep(g * .7); if (my !== this.tok) return; if (this.i === 39) { this.stop(); return refresh(true); } this.go(1); }
+  },
+  paint() { const H = O('lh') || {}; for (const e of document.querySelectorAll('.sec')) { const k = e.dataset.k; e.classList.toggle('hid', !this.seen.has(k) && (!!H[k] || (this.on && this.hold))); } },
+};
+function viewStudy() {
+  if (!isWM) return h('div', { cls: 'view' }, h('div', { cls: 'scroll' }, '지원하지 않는 PDF')); const S = study, H = O('lh') || {}, id = S.id, body = h('div', { cls: 'sc' }), my = {}; S.cur = my;
+  const v = h('div', { cls: 'view' }, h('div', { cls: 'top shead' }, h('button', { cls: 'ib', id: 'dayb', type: 'button', onclick: () => sheet('DAY', dayGrid(d => { dlg.close(); S.stop(); S.set(d, 0); }, S.d)) }, h('strong', {}, 'DAY ' + S.d), h('span', { cls: 'n' }, `${S.i + 1}/40`)), h('span', { cls: 'sp' }), canSay() ? ib(S.on ? 'pause' : 'play', '자동 재생', () => S.run(), { 'aria-pressed': String(S.on) }) : null, ib('set', '재생 설정', playSheet)),
+    h('div', { cls: 'covers' }, LSEC.map(([k, t]) => chip(t, H[k], () => { O('lh', { ...H, [k]: !H[k] }); S.seen.clear(); refresh(true); }, k))),
+    h('input', { cls: 'rng', type: 'range', min: 0, max: 39, value: S.i, 'aria-label': '단어 이동', onchange: e => { S.stop(); S.set(S.d, +e.target.value); } }),
+    h('div', { cls: 'scroll pad0' }, body), h('div', { cls: 'gr st3' }, ib('left', '이전 단어', () => { S.stop(); S.go(-1); }), [1, 2, 3].map(g => h('button', { cls: 'btn' + (W(id)?.s === g ? ' g' + g : ''), type: 'button', 'aria-pressed': String(W(id)?.s === g), onclick: () => { mark(id, W(id)?.s === g ? 0 : g); refresh(true); } }, ST[g])), ib('right', '다음 단어', () => { S.stop(); S.go(1); })));
+  let sx; body.addEventListener('touchstart', e => sx = [e.touches[0].clientX, e.touches[0].clientY], { passive: true }); body.addEventListener('touchend', e => { if (!sx) return; const t = e.changedTouches[0], dx = t.clientX - sx[0]; if (Math.abs(dx) > 60 && Math.abs(t.clientY - sx[1]) < 50) { S.stop(); S.go(dx < 0 ? 1 : -1); } });
+  (async () => {
+    if (!DAYS[S.d]) body.append(h('p', { cls: 'dim', style: 'text-align:center' }, '읽는 중')); await loadDay(S.d); if (S.cur !== my) return; const w = await crop(id, ['word'], 1.6, null, box()); if (S.cur !== my) return;
+    const parts = [h('div', { cls: 'hw' }, w, canSay() ? h('button', { cls: 'big', type: 'button', 'aria-label': '발음 듣기', onclick: () => { S.stop(); $('.shead [aria-pressed=true]')?.setAttribute('aria-pressed', 'false'); say(nameOf(id)); } }, ic('say')) : null)];
+    for (const [k, t, ty, sc] of LSEC) { const c = await crop(id, ty, sc, null, box()); if (S.cur !== my) return; if (!c) continue; parts.push(h('div', { cls: 'sec', 'data-k': k, style: `--k:var(--c-${k})`, onclick: () => { if (S.hold && S.on) return; if (!H[k]) return; S.seen.has(k) ? S.seen.delete(k) : S.seen.add(k); S.paint(); } }, c, k === 'ex' && canSay() ? ib('say', '예문 듣기', e => { e.stopPropagation(); S.stop(); say(exOf(id)); }) : null)); }
+    body.replaceChildren(...parts); S.paint(); if (O('as') && !S.on && S.said !== id) { S.said = id; say(nameOf(id)); } const nx = id < 2000 && ref(id + 1); if (nx) pageImg(nx.p).catch(() => {});
+  })(); return v;
+}
+function playSheet() { const c = (k, d, L) => h('div', { cls: 'seg' }, L.map(([v, t]) => chip(t, (O(k) ?? d) === v, () => { O(k, v); playSheet(); }))); sheet('재생', h('div', { cls: 'fld' }, h('span', {}, '간격'), c('gap', 4, [[2, '2초'], [4, '4초'], [7, '7초'], [12, '12초']]), h('span', {}, '반복'), c('rep', 2, [[1, '1번'], [2, '2번'], [3, '3번']]), h('span', {}, '뜻'), c('rk', false, [[false, '보기만'], [true, '읽어 주기']]), h('span', {}, '넘길 때'), c('as', false, [[false, '조용히'], [true, '발음']]))); }
+
 /* ── 시험 ── */
-const MODES = [['em', '영 → 뜻'], ['me', '뜻 → 영'], ['ex', '예문 빈칸'], ['sp', '철자 쓰기'], ['ls', '듣고 뜻']];
-const cfg = { from: 1, to: 1, part: 'all', filt: 'all', mode: 'em', mix: true, lim: 0 };
+const MODES = [['mk', '뜻 쓰기', '영어 → 한글'], ['we', '단어 쓰기', '한글 → 영어'], ['bc', '빈칸 고르기', '예문'], ['bw', '빈칸 쓰기', '예문'], ['mc', '뜻 고르기', '4지선다'], ['ds', '듣고 쓰기', '발음 → 영어']];
+const MN = Object.fromEntries(MODES.map(m => [m[0], m[1]]));
+const cfg = { src: '', from: 1, to: 1, part: 'all', filt: 'all', n: 0 };
+const modes = () => { const a = (O('tm') || ['mk', 'we', 'bc']).filter(m => m !== 'ds' || canSay()); return a.length ? a : ['mk']; };
 const daySel = (k, v, fn) => h('select', { cls: 's', 'aria-label': k, onchange: e => fn(+e.target.value) }, Array.from({ length: 50 }, (_, i) => h('option', { value: i + 1, selected: v === i + 1 }, 'DAY ' + (i + 1))));
-function cfgIds() { const o = []; const a = Math.min(cfg.from, cfg.to), b = Math.max(cfg.from, cfg.to); for (let d = a; d <= b; d++) for (let i = 1; i <= 40; i++) { if (cfg.part === 'a' && i > 20) continue; if (cfg.part === 'b' && i <= 20) continue; const id = (d - 1) * 40 + i, w = W(id); if (cfg.filt === 'weak' && !(w?.s === 1 || w?.s === 2)) continue; if (cfg.filt === 'new' && w?.n) continue; o.push(id); } return o; }
-function viewTest() {
-  if (!isWM) return h('div', { cls: 'view' }, h('div', { cls: 'scroll' }, h('div', { cls: 'in' }, h('h1', {}, '시험'), h('p', { cls: 'dim' }, '지원하지 않는 PDF'))));
-  const du = due(), fr = fresh(), weak = allW().filter(([, w]) => w.s === 1 || w.s === 2).map(x => x[0]), re = () => refresh(true), seg = (k, L) => h('div', { cls: 'seg' }, L.map(([v, t]) => chip(t, cfg[k] === v, () => { cfg[k] = v; re(); }))), ids = cfgIds();
-  const it = (t, s, n, fn) => h('button', { type: 'button', disabled: !n, onclick: fn }, h('strong', {}, t), s ? h('small', {}, s) : null, h('span', { cls: 'n' }, n), ic('right'));
-  return h('div', { cls: 'view' }, h('div', { cls: 'scroll' }, h('div', { cls: 'in' }, h('h1', {}, '오늘 할 것'), h('div', { cls: 'today', style: 'margin-top:12px' },
-    it('오늘 복습', '', du.length, () => start(du, 'em')),
-    it('새 단어', fr.length ? `DAY ${dayOf(fr[0])} · ${(fr[0] - 1) % 40 + 1}번부터` : '', fr.length, () => start(fr, 'em')),
-    it('모름·애매 모음', '', weak.length, () => start(weak, 'em'))),
-    h('h2', {}, '직접 고르기'), h('div', { cls: 'fld' }, h('span', {}, '범위'), h('div', { cls: 'row' }, daySel('시작 DAY', cfg.from, v => { cfg.from = v; if (cfg.to < v) cfg.to = v; re(); }), '~', daySel('끝 DAY', cfg.to, v => { cfg.to = v; if (cfg.from > v) cfg.from = v; re(); })), h('span', {}, '번호'), seg('part', [['all', '40개'], ['a', '앞 20개'], ['b', '뒤 20개']]), h('span', {}, '대상'), seg('filt', [['all', '전체'], ['weak', '모름·애매'], ['new', '처음 보는 것']]), h('span', {}, '방식'), seg('mode', MODES.filter(m => m[0] !== 'ls' || canSay())), h('span', {}, '제한'), seg('lim', [[0, '없음'], [3, '3초'], [5, '5초'], [10, '10초']]), h('span', {}, '순서'), seg('mix', [[true, '섞기'], [false, '책 순서']])),
-    h('button', { cls: 'btn p full', type: 'button', style: 'margin-top:20px', disabled: !ids.length, onclick: () => start(ids, cfg.mode) }, ids.length ? `${ids.length}개 시험 시작` : '단어 없음'))));
-}
+function cfgIds() { const o = []; const a = Math.min(cfg.from, cfg.to), b = Math.max(cfg.from, cfg.to); for (let d = a; d <= b; d++) for (let i = 1; i <= 40; i++) { if (cfg.part === 'a' && i > 20) continue; if (cfg.part === 'b' && i <= 20) continue; const id = (d - 1) * 40 + i, w = W(id); if (cfg.filt === 'weak' && !(w?.s === 1 || w?.s === 2)) continue; o.push(id); } return o; }
 const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-async function start(ids, mode) {
-  const my = quiz = { ids: cfg.mix ? shuf(ids) : ids, mode, i: 0, res: {}, prev: {} }; drawNav(); const ds = [...new Set(my.ids.map(dayOf))], m = $('#main'), bar = h('i'), tx = h('p', { role: 'status' });
-  m.replaceChildren(h('div', { cls: 'openv' }, h('div', {}, tx, h('div', { cls: 'bar' }, bar), h('button', { cls: 'btn', type: 'button', style: 'margin-top:20px', onclick: endQuiz }, '취소'))));
-  try { for (let n = 0; n < ds.length; n++) await loadDay(ds[n], i => { if (quiz === my) { tx.textContent = `DAY ${ds[n]} 읽는 중`; bar.style.width = (n * 7 + i) / (ds.length * 7) * 100 + '%'; } }); } catch { if (quiz === my) { toast('읽기 실패'); endQuiz(); } return; }
-  my.ids = my.ids.filter(ref); if (quiz === my) card();
+function viewTest() {
+  if (!isWM) return h('div', { cls: 'view' }, h('div', { cls: 'scroll' }, '지원하지 않는 PDF')); const re = () => refresh(true), du = due(), fr = fresh(), wk = allW().filter(([, w]) => w.s === 1 || w.s === 2).map(x => x[0]), S = { due: du, new: fr, weak: wk, day: cfgIds() }; if (!cfg.src || !S[cfg.src].length && cfg.src !== 'day') cfg.src = du.length ? 'due' : fr.length ? 'new' : 'day';
+  const all = S[cfg.src], ids = cfg.n ? all.slice(0, cfg.n) : all, M = modes(), seg = (k, L) => h('div', { cls: 'seg' }, L.map(([v, t]) => chip(t, cfg[k] === v, () => { cfg[k] = v; re(); }))), tg = (k, d, t) => chip(t, O(k) ?? d, () => { O(k, !(O(k) ?? d)); re(); });
+  return h('div', { cls: 'view' }, h('div', { cls: 'scroll' }, h('div', { cls: 'in' },
+    h('div', { cls: 'src' }, [['due', '오늘 복습'], ['new', '새 단어'], ['weak', '모름·애매'], ['day', 'DAY']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(cfg.src === k), disabled: k !== 'day' && !S[k].length, onclick: () => { cfg.src = k; re(); } }, h('b', { cls: 'n' }, k === 'day' ? cfg.from === cfg.to ? cfg.from : cfg.from + '–' + cfg.to : S[k].length), t))),
+    cfg.src === 'day' ? h('div', { cls: 'seg', style: 'margin-top:10px;align-items:center' }, daySel('시작 DAY', cfg.from, v => { cfg.from = v; if (cfg.to < v) cfg.to = v; re(); }), '~', daySel('끝 DAY', cfg.to, v => { cfg.to = v; if (cfg.from > v) cfg.from = v; re(); })) : null,
+    cfg.src === 'day' ? h('div', { cls: 'seg', style: 'margin-top:8px' }, [['all', '40개'], ['a', '앞 20'], ['b', '뒤 20']].map(([v, t]) => chip(t, cfg.part === v, () => { cfg.part = v; re(); })), chip('모름·애매만', cfg.filt === 'weak', () => { cfg.filt = cfg.filt === 'weak' ? 'all' : 'weak'; re(); })) : null,
+    h('div', { cls: 'md' }, MODES.filter(m => m[0] !== 'ds' || canSay()).map(([k, t, s]) => h('button', { type: 'button', 'aria-pressed': String(M.includes(k)), onclick: () => { const n = M.includes(k) ? M.filter(x => x !== k) : [...M, k]; if (n.length) O('tm', n); re(); } }, h('b', {}, t), h('small', {}, s)))),
+    h('div', { cls: 'seg' }, tg('ag', true, '틀리면 다시'), canSay() ? tg('av', true, '발음 자동') : null, tg('nx', true, '맞으면 바로 다음')), h('div', { cls: 'seg', style: 'margin-top:8px' }, [[0, '제한 없음'], [10, '10초'], [20, '20초']].map(([v, t]) => chip(t, (O('lim') || 0) === v, () => { O('lim', v); re(); })))
+  )), h('div', { cls: 'gr' }, h('button', { cls: 'btn', type: 'button', disabled: !ids.length, onclick: () => paper(ids) }, '시험지'), h('button', { cls: 'btn p', type: 'button', disabled: !ids.length, onclick: () => start(ids) }, ids.length ? `${ids.length}개 시작` : '단어 없음')));
 }
-function endQuiz() { clearInterval(quiz?.tm); quiz = null; go('test'); }
-async function card() {
-  const q = quiz, id = q.ids[q.i]; clearInterval(q.tm); if (!id) return result(); q.open = false; const face = h('div', { cls: 'face' }), foot = h('div', { cls: 'gr' }), tb = h('i', { style: 'width:100%' });
-  $('#main').replaceChildren(h('div', { cls: 'quiz' }, h('div', { cls: 'qh' }, ib('x', '시험 끝내기', () => q.i ? result() : endQuiz()), ib('undo', '이전 단어', () => { q.i--; card(); }, { disabled: !q.i }), h('span', { cls: 'dim' }, `DAY ${dayOf(id)}`), h('span', { cls: 'n' }, `${q.i + 1} / ${q.ids.length}`)), h('div', { cls: 'bar' }, cfg.lim ? tb : h('i', { style: `width:${q.i / q.ids.length * 100}%` })), h('div', { cls: 'card' }, face), foot));
-  const M = q.mode, add = async (t, s, k, mk) => { const c = await crop(id, t, s, mk); if (c && quiz === q && q.ids[q.i] === id) { if (k) c.classList.add('q'); face.append(c); } return c; }; let inp;
-  const next = g => { if (!q.prev[id]) q.prev[id] = JSON.parse(JSON.stringify(W(id) || {})); else setW(id, { b: q.prev[id].b || 0, n: q.prev[id].n || 0, w: q.prev[id].w || 0 }); const again = q.res[id]; if (again) { const t = today(); t.q--; if (again === 3) t.o--; } grade(id, g); q.res[id] = g; q.i++; card(); };
-  const back = async (auto) => {
-    if (q.open) return; q.open = true; clearInterval(q.tm); let v = null; if (M === 'sp') { const a = inp.value.trim().toLowerCase(); v = a && a === nameOf(id).toLowerCase(); inp.readOnly = true; face.append(h('div', { cls: 'verd ' + (v ? 'ok' : 'no'), role: 'status' }, v ? '정답' : '오답')); }
-    foot.replaceChildren(...[1, 2, 3].map(g => h('button', { cls: 'btn g' + g, type: 'button', onclick: () => next(g) }, ST[g]))); if (auto) face.append(h('div', { cls: 'verd no' }, '시간 초과')); face.append(h('hr')); face.style.justifyContent = 'flex-start';
-    if (M !== 'em') await add(['word'], 1.25, 1); if (M === 'em' || M === 'ls' || M === 'ex') await add(['mean'], 1.15); await add(['ex', 'ko'], 1.05); await add(['der'], 1.05); const s = canSay() && sayBtn(id); if (s && quiz === q && q.ids[q.i] === id) { s.style.alignSelf = 'center'; face.append(s); }
-  };
-  q.key = e => { if (!quiz || quiz !== q || dlg.open || e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return; if (!q.open) { if (e.key === 'Enter' || (e.key === ' ' && M !== 'sp')) { e.preventDefault(); back(); } } else if ('123'.includes(e.key)) next(+e.key); };
-  foot.replaceChildren(h('button', { cls: 'btn p', type: 'button', style: 'max-width:440px', onclick: () => back() }, M === 'sp' ? '확인' : '정답 보기'));
-  if (M === 'em') { await add(['word'], 1.5, 1); } else if (M === 'me') await add(['mean'], 1.25, 1); else if (M === 'ex') await add(['ex'], 1.1, 1, 'exw'); else if (M === 'sp') { await add(['mean'], 1.2, 1); inp = h('input', { type: 'text', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': '영단어 입력', placeholder: '영단어 입력' }); face.append(inp); inp.focus(); } else { const b = h('button', { cls: 'btn', type: 'button', style: 'align-self:center;background:#fff;color:#222;min-height:72px', onclick: () => say(nameOf(id)) }, ic('say'), '다시 듣기'); face.append(b); say(nameOf(id)); }
-  if (cfg.lim && quiz === q && !q.open && q.ids[q.i] === id) { const t0 = performance.now(); q.tm = setInterval(() => { const r = 1 - (performance.now() - t0) / (cfg.lim * 1000); tb.style.width = Math.max(0, r * 100) + '%'; if (r <= 0) back(true); }, 60); }
-  if (q.ids[q.i + 1]) pageImg(ref(q.ids[q.i + 1]).p).catch(() => {});
+async function prep(ids, my) {
+  drawNav(); document.body.dataset.view = 'quiz'; const ds = [...new Set(ids.map(dayOf))], bar = h('i'), tx = h('p', { role: 'status' }), need = ds.filter(d => !DAYS[d]);
+  if (need.length) $('#main').replaceChildren(h('div', { cls: 'openv' }, h('div', {}, tx, h('div', { cls: 'bar' }, bar), h('button', { cls: 'btn', type: 'button', style: 'margin-top:20px', onclick: endQuiz }, '취소'))));
+  try { for (let n = 0; n < need.length; n++) await loadDay(need[n], i => { if (quiz === my) { tx.textContent = `DAY ${need[n]} 읽는 중`; bar.style.width = (n * 7 + i) / (need.length * 7) * 100 + '%'; } }); } catch { if (quiz === my) { toast('읽기 실패'); endQuiz(); } return false; } return quiz === my;
 }
-addEventListener('keydown', e => { if (quiz?.key) return quiz.key(e); if (view !== 'book' || !pdf || dlg.open || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; const c = e.ctrlKey || e.metaKey; if (c && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? book.pad.redo() : book.pad.undo(); refreshDock(); } else if (e.key === 'ArrowRight' || e.key === 'PageDown') book.go(book.p + 1); else if (e.key === 'ArrowLeft' || e.key === 'PageUp') book.go(book.p - 1); });
-const listText = (ids, t) => t + '\n' + ids.map(id => `${id}. ${nameOf(id)} (${ST[W(id)?.s || 0]}, 틀림 ${W(id)?.w || 0}회)`).join('\n');
+async function start(ids, M = modes()) {
+  study.stop(); if (view === 'book') { book.leave(); view = 'test'; } const my = quiz = { list: [], i: 0, first: {}, ans: {}, by: {}, t0: Date.now(), run: 0 }; if (!await prep(ids, my)) return; let bag = [];
+  my.list = shuf(ids.filter(ref)).map(id => { if (!bag.length) bag = shuf(M); return { id, m: bag.pop() }; }); my.n = my.list.length; quizFrame(); ask();
+}
+function endQuiz() { clearInterval(quiz?.tm); clearTimeout(quiz?.nt); hush(); quiz = null; go('test'); }
+function quizFrame() {
+  const q = quiz; q.inp = h('input', { type: 'text', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done', 'aria-label': '답' }); q.form = h('form', { cls: 'af', onsubmit: e => { e.preventDefault(); q.done ? next() : q.inp.value.trim() && check(q.inp.value); } }, q.inp, h('button', { cls: 'btn p' }, '확인'));
+  q.qa = h('div', { cls: 'qa' }); q.op = h('div', { cls: 'op' }); q.fb = h('div', { cls: 'fb' }); q.ft = h('div', { cls: 'gr' }); q.no = h('span', { cls: 'n' }); q.lb = h('span', { cls: 'dim' }); q.pb = h('i'); q.sc = h('div', { cls: 'qz' }, h('div', { cls: 'qi' }, q.qa, q.form, q.op, q.fb));
+  $('#main').replaceChildren(h('div', { cls: 'quiz' }, h('div', { cls: 'qh' }, ib('x', '끝내기', () => Object.keys(q.first).length ? result() : endQuiz()), q.lb, q.no), h('div', { cls: 'bar' }, q.pb), q.sc, q.ft));
+  q.key = e => { if (dlg.open || quiz !== q) return; if (q.done && e.key === 'Enter' && e.target.tagName !== 'BUTTON' && !q.form.contains(e.target)) { e.preventDefault(); next(); } else if (!q.done && q.op.children.length && '1234'.includes(e.key) && e.key) q.op.children[+e.key - 1]?.click(); };
+}
+async function ask() {
+  const q = quiz, it = q.list[q.i]; clearInterval(q.tm); if (!it) return result(); const { id, m } = it, my = q.at = {}, live = () => quiz === q && q.at === my; q.done = false; q.hint = 0; q.shown = Date.now();
+  q.lb.textContent = MN[m]; q.no.textContent = it.re ? '다시' : `${Math.min(Object.keys(q.first).length + 1, q.n)} / ${q.n}`; q.pb.style.width = Object.keys(q.first).length / q.n * 100 + '%'; q.fb.replaceChildren(); q.op.replaceChildren(); q.sc.scrollTop = 0;
+  const typed = ['mk', 'we', 'bw', 'ds'].includes(m), ko = m === 'mk'; q.form.hidden = !typed; q.inp.value = ''; q.inp.readOnly = false; q.inp.className = ''; q.inp.placeholder = ko ? '뜻' : '영단어'; const im = ko ? 'text' : 'email', lg = ko ? 'ko' : 'en'; if (q.inp.lang !== lg) { q.inp.lang = lg; q.inp.inputMode = im; if (document.activeElement === q.inp) q.inp.blur(); } if (typed) q.inp.focus({ preventScroll: true });
+  q.ft.replaceChildren(h('button', { cls: 'btn', type: 'button', onclick: hint }, '힌트'), h('button', { cls: 'btn', type: 'button', onclick: () => check('') }, '모름'));
+  const kids = [], put = async (t, s, mk) => { const c = await crop(id, t, s, mk, box()); if (c) kids.push(c); }; const sp = (cls) => canSay() ? h('button', { cls, type: 'button', 'aria-label': '발음 듣기', onclick: () => { say(nameOf(id)); if (typed) q.inp.focus(); } }, ic('say')) : null;
+  if (m === 'mk' || m === 'mc') { await put(['word'], 1.4); kids[0] = h('div', { cls: 'hw' }, kids[0], sp('big')); } else if (m === 'we') await put(['mean'], 1.25); else if (m === 'ds') kids.push(sp('big huge')); else await put(['ex'], 1.1, 'exw');
+  if (!live()) return; q.qa.replaceChildren(...kids.filter(Boolean)); if (m === 'ds' || (m === 'mk' || m === 'mc') && O('av') !== false) say(nameOf(id));
+  if (m === 'bc' || m === 'mc') { const L = DAYS[dayOf(id)], me = (id - 1) % 40, base = (dayOf(id) - 1) * 40 + 1, nm = enKey(nameOf(id)); const pk = pos(id), o = shuf([me, ...shuf(L.map((_, i) => i).filter(i => i !== me && enKey(nameOf(base + i)) !== nm && enKey(nameOf(base + i)))).sort((x, y) => (pos(base + y) === pk) - (pos(base + x) === pk)).slice(0, 3)]).map(i => base + i), bs = []; for (const x of o) { bs.push(h('button', { type: 'button', 'data-id': x, onclick: () => !q.done && check(x) }, m === 'bc' ? nameOf(x) : await crop(x, ['mean'], 1.1, null, box() - 40))); } if (!live()) return; q.op.className = 'op ' + m; q.op.replaceChildren(...bs); }
+  const lim = O('lim'); if (lim && live()) { const t0 = performance.now(); q.tm = setInterval(() => { const r = 1 - (performance.now() - t0) / (lim * 1000); q.pb.style.width = Math.max(0, r * 100) + '%'; if (r <= 0) { clearInterval(q.tm); check(q.inp.value); } }, 80); }
+  const nx = q.list[q.i + 1]; if (nx) pageImg(ref(nx.id).p).catch(() => {});
+}
+async function hint() {
+  const q = quiz, { id, m } = q.list[q.i], my = q.at; q.hint++; let e; if (m === 'we' || m === 'ds') { const n = nameOf(id); e = h('p', { cls: 'ltr' }, n.slice(0, q.hint) + ' _'.repeat(Math.max(0, n.length - q.hint))); } else if (m === 'mk' || m === 'mc') e = await crop(id, ['ex'], 1.05, null, box()); else e = await crop(id, ['ko'], 1.1, null, box()); if (quiz !== q || q.at !== my || q.done || !e) return; q.fb.replaceChildren(e); if (!q.form.hidden) q.inp.focus({ preventScroll: true });
+}
+// 틀린 글자를 표시한 답
+function diff(a, b) { const n = a.length, m = b.length, T = Array.from({ length: n + 1 }, () => new Uint8Array(m + 1)); for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = a[i] === b[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]); const o = h('p', { cls: 'ltr' }); let i = 0, j = 0; while (j < m) { if (i < n && a[i] === b[j]) { o.append(b[j]); i++; j++; } else if (i < n && T[i + 1][j] >= T[i][j + 1]) i++; else { o.append(h('mark', {}, b[j])); j++; } } return o; }
+async function check(a) {
+  const q = quiz; if (!q || q.done) return; q.done = true; clearInterval(q.tm); const it = q.list[q.i], { id, m } = it, my = q.at, live = () => quiz === q && q.at === my; let ok, ans = nameOf(id); const raw = typeof a === 'string' ? a.trim() : a;
+  if (m === 'mk') { const S = senses(id); ok = !!raw && raw.split(/[,./;]/).some(x => S.some(c => koOk(x, c))); if (!S.length && raw) ok = null; ans = S.join(', '); }
+  else if (m === 'bc' || m === 'mc') { ok = raw === id; for (const b of q.op.children) { const x = +b.dataset.id; if (x === id) b.classList.add('y'); else if (x === raw) b.classList.add('x'); b.disabled = true; } }
+  else { const k = enKey(raw), t = m === 'bw' ? blankOf(id) : enKey(ans); ok = !!k && (k === t || k === enKey(ans)); if (m === 'bw') ans = t; }
+  q.my = typeof raw === 'string' ? raw : nameOf(raw); q.inp.readOnly = true; settle(ok);
+  const F = [], put = async (t, s) => { const c = await crop(id, t, s, null, box()); if (c) F.push(c); }; if (ok !== true || O('nx') === false) { if (!q.form.hidden && m !== 'mk' && !ok && q.my) F.push(diff(enKey(q.my), enKey(ans))); if (m !== 'mk' && m !== 'mc') await put(['word'], 1.2); if (m !== 'we' && m !== 'mc') await put(['mean'], 1.2); await put(['ex'], 1.05); await put(['ko'], 1.05); } else if (m === 'mk' || m === 'bw' || m === 'ds' || m === 'bc') await put(['mean'], 1.15);
+  if (!live()) return; q.fb.replaceChildren(...F); if (!ok) q.fb.scrollIntoView({ block: 'nearest' }); if (O('av') !== false && m !== 'mk' && m !== 'mc') say(nameOf(id));
+}
+// 판정을 기록하고 아래 단추를 바꾼다. 판정은 뒤집을 수 있다
+function settle(ok) {
+  const q = quiz, it = q.list[q.i], { id, m } = it; clearTimeout(q.nt); q.ok = ok; q.inp.className = ok ? 'y' : ok === false ? 'x' : '';
+  if (!it.re) { const f = q.first[id]; if (!f) q.snap = JSON.parse(JSON.stringify(W(id) || {})); else { setW(id, { s: q.snap.s || 0, b: q.snap.b || 0, d: q.snap.d || '', n: q.snap.n || 0, w: q.snap.w || 0 }); const t = today(); t.q--; if (f === 3) t.o--; if (!q.snap.n) t.n--; } const g = ok ? q.hint ? 2 : 3 : 1; if (ok !== null) { grade(id, g); q.first[id] = g; } q.ans[id] = { m, a: q.my }; }
+  const re = q.list.findIndex((x, i) => i > q.i && x.id === id); if (ok === false && O('ag') !== false) { if (re < 0) q.list.splice(Math.min(q.i + 4, q.list.length), 0, { id, m, re: true }); } else if (re >= 0 && ok) q.list.splice(re, 1);
+  q.ft.replaceChildren(...(ok === null ? [h('button', { cls: 'btn g1', type: 'button', onclick: () => { settle(false); next(); } }, '틀림'), h('button', { cls: 'btn g3', type: 'button', onclick: () => { settle(true); next(); } }, '맞음')] : [h('span', { cls: 'vd ' + (ok ? 'y' : 'x'), role: 'status' }, ok ? '정답' : '오답'), m !== 'bc' && m !== 'mc' ? h('button', { cls: 'btn', type: 'button', onclick: () => settle(!ok) }, ok ? '틀림으로' : '맞음으로') : null, h('button', { cls: 'btn p', type: 'button', onclick: next }, '다음')].filter(Boolean)));
+  if (ok && O('nx') !== false) q.nt = setTimeout(() => quiz === q && next(), 1100);
+}
+function next() { const q = quiz; if (!q || !q.done || q.ok === null) return; clearTimeout(q.nt); q.i++; ask(); }
 function result() {
-  const q = quiz; clearInterval(q.tm); q.key = null; flush(); const done = q.ids.filter(i => q.res[i]), ok = done.filter(i => q.res[i] === 3), bad = done.filter(i => q.res[i] !== 3), pc = done.length ? Math.round(ok.length / done.length * 100) : 0;
-  $('#main').replaceChildren(h('div', { cls: 'view' }, h('div', { cls: 'scroll' }, h('div', { cls: 'in' }, h('h1', {}, '시험 결과'), h('div', { cls: 'score n' }, `${ok.length} / ${done.length}`), h('p', { cls: 'dim' }, `${pc}%`), h('div', { cls: 'row', style: 'margin:16px 0 20px' }, bad.length ? h('button', { cls: 'btn p', type: 'button', onclick: () => start(bad, q.mode) }, `틀린 ${bad.length}개 다시`) : null, bad.length ? h('button', { cls: 'btn', type: 'button', onclick: () => copyText(listText(bad, `워드마스터 ${dstr()} 오답 (${ok.length}/${done.length})`)) }, '오답 목록 복사') : null, h('button', { cls: 'btn', type: 'button', onclick: endQuiz }, '끝내기')), bad.length ? wlist(bad) : null))));
+  const q = quiz; clearInterval(q.tm); clearTimeout(q.nt); q.key = null; q.at = null; hush(); flush(); const done = Object.keys(q.first).map(Number), good = done.filter(i => q.first[i] > 1), bad = done.filter(i => q.first[i] === 1), by = {}; for (const i of done) { const m = q.ans[i].m; by[m] ||= [0, 0]; by[m][1]++; if (q.first[i] > 1) by[m][0]++; } const sec = Math.round((Date.now() - q.t0) / 1000);
+  $('#main').replaceChildren(h('div', { cls: 'view' }, h('div', { cls: 'scroll' }, h('div', { cls: 'in' }, h('div', { cls: 'score n' }, `${good.length} / ${done.length}`), h('div', { cls: 'tot' }, h('div', {}, h('b', { cls: 'n' }, `${Math.floor(sec / 60)}:${pad2(sec % 60)}`), '시간'), Object.entries(by).map(([m, v]) => h('div', {}, h('b', { cls: 'n' }, `${v[0]}/${v[1]}`), MN[m]))),
+    bad.length ? h('div', { style: 'margin-top:16px' }, wlist(bad, i => q.ans[i]?.a)) : null)), h('div', { cls: 'gr' }, h('button', { cls: 'btn', type: 'button', onclick: endQuiz }, '끝내기'), bad.length ? h('button', { cls: 'btn', type: 'button', onclick: () => copyText(listText(bad, `워드마스터 ${dstr()} 오답 (${good.length}/${done.length})`)) }, '오답 복사') : null, bad.length ? h('button', { cls: 'btn p', type: 'button', onclick: () => start(bad) }, `틀린 ${bad.length}개 다시`) : null)));
 }
 
+/* ── 시험지: 답은 삼성노트에 쓰고 여기서 맞춰 본다 ── */
+async function paper(ids) {
+  study.stop(); const my = quiz = { paper: true }; if (!await prep(ids, my)) return; ids = shuf(ids.filter(ref)); let kind = O('pk') || 'em', open = false, play = 0; const mk = {}, rows = h('div', { cls: 'pl' }), ft = h('div', { cls: 'gr' }), hd = h('div', { cls: 'covers' });
+  const K = [['em', '영 → 뜻', ['word'], ['mean']], ['me', '뜻 → 영', ['mean'], ['word']], ['ex', '예문 빈칸', ['ex'], ['word', 'mean']], ['ds', '받아쓰기', null, ['word', 'mean']]].filter(k => k[0] !== 'ds' || canSay());
+  const dict = async () => { if (play) { play = 0; hush(); return foot(); } const t = play = Date.now(); foot(); for (let i = 0; i < ids.length && play === t && quiz === my; i++) { [...rows.children].forEach((r, j) => r.classList.toggle('on', j === i)); rows.children[i].scrollIntoView({ block: 'center' }); for (let r = 0; r < 2 && play === t; r++) { await speak(nameOf(ids[i])); await sleep(900); } if (play === t) await sleep((O('gap') || 4) * 1000); act = Date.now(); } if (play === t) { play = 0; foot(); } };
+  const foot = () => ft.replaceChildren(...(open ? [h('span', { cls: 'vd n' }, `${ids.length - Object.keys(mk).length} / ${ids.length}`), h('button', { cls: 'btn p', type: 'button', onclick: () => { ids.forEach(i => grade(i, mk[i] ? 1 : 3)); const b = ids.filter(i => mk[i]); flush(); quiz = null; b.length ? paperEnd(b, ids.length) : go('test'); } }, '채점 저장')] : [kind === 'ds' ? h('button', { cls: 'btn', type: 'button', onclick: dict }, ic(play ? 'pause' : 'play'), play ? '멈춤' : '읽기') : null, h('button', { cls: 'btn p', type: 'button', onclick: () => { play = 0; hush(); open = true; draw(); } }, '정답 보기')].filter(Boolean)));
+  const draw = async () => {
+    const t = my.t = {}, [, , Q, A] = K.find(k => k[0] === kind) || K[0]; hd.replaceChildren(...K.map(k => chip(k[1], kind === k[0], () => { kind = k[0]; O('pk', kind); open = false; play = 0; hush(); for (const i in mk) delete mk[i]; draw(); }))); foot();
+    const els = ids.map((id, i) => h('div', { cls: 'pr' + (mk[id] ? ' bad' : '') }, h('span', { cls: 'n' }, i + 1), h('div', { cls: 'c' }), kind === 'ds' && !open || kind === 'em' ? sayBtn(id) : null, open ? h('button', { cls: 'ox', type: 'button', 'aria-label': `${i + 1}번 채점`, onclick: e => { mk[id] ? delete mk[id] : mk[id] = 1; e.target.closest('.pr').classList.toggle('bad', !!mk[id]); e.target.textContent = mk[id] ? '✕' : '○'; foot(); } }, mk[id] ? '✕' : '○') : null)); rows.replaceChildren(...els);
+    const ord = ids.map((id, i) => [ref(id).p, id, i]).sort((a, b) => a[0] - b[0]); for (const [, id, i] of ord) { const w = box() - 100, c = els[i].children[1]; for (const [ty, an] of [[Q, 0], [open ? A : null, 1]]) if (ty) for (const x of ty) { const e = await crop(id, [x], x === 'word' ? 1 : 1.05, x === 'ex' && !open ? 'exw' : null, w); if (my.t !== t || quiz !== my) return; if (e) { if (an) e.classList.add('an'); c.append(e); } } }
+  };
+  my.stop = () => { play = 0; }; $('#main').replaceChildren(h('div', { cls: 'quiz' }, h('div', { cls: 'qh' }, ib('x', '끝내기', () => { play = 0; endQuiz(); }), h('span', { cls: 'dim' }, '시험지'), h('span', { cls: 'n' }, ids.length)), hd, h('div', { cls: 'scroll' }, h('div', { cls: 'in' }, rows)), ft)); draw();
+}
+function paperEnd(b, n) { quiz = { list: [], first: {} }; $('#main').replaceChildren(h('div', { cls: 'view' }, h('div', { cls: 'scroll' }, h('div', { cls: 'in' }, h('div', { cls: 'score n' }, `${n - b.length} / ${n}`), h('div', { style: 'margin-top:16px' }, wlist(b)))), h('div', { cls: 'gr' }, h('button', { cls: 'btn', type: 'button', onclick: endQuiz }, '끝내기'), h('button', { cls: 'btn', type: 'button', onclick: () => paper(b) }, '틀린 것 시험지'), h('button', { cls: 'btn p', type: 'button', onclick: () => start(b) }, '틀린 것 타자')))); }
+
+let rzT, rzW = innerWidth; addEventListener('resize', () => { if (innerWidth === rzW) return; rzW = innerWidth; clearTimeout(rzT); rzT = setTimeout(() => { if (pdf && !quiz && view === 'study' && !dlg.open) refresh(true); }, 250); });
+
+addEventListener('keydown', e => { if (quiz?.key) return quiz.key(e); if (view === 'study' && pdf && !dlg.open && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { if (e.key === 'ArrowRight') { study.stop(); study.go(1); } else if (e.key === 'ArrowLeft') { study.stop(); study.go(-1); } else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); say(nameOf(study.id)); } return; } if (view !== 'book' || !pdf || dlg.open || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; const c = e.ctrlKey || e.metaKey; if (c && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? book.pad.redo() : book.pad.undo(); refreshDock(); } else if (e.key === 'ArrowRight' || e.key === 'PageDown') book.go(book.p + 1); else if (e.key === 'ArrowLeft' || e.key === 'PageUp') book.go(book.p - 1); });
+const listText = (ids, t) => t + '\n' + ids.map(id => `${id}. ${nameOf(id)} (${ST[W(id)?.s || 0]}, 틀림 ${W(id)?.w || 0}회)`).join('\n');
 /* ── 단어장 ── */
 const lf = { day: 1, st: 'all', q: '' };
-const wlist = ids => h('div', { cls: 'wl' }, ids.map(id => { const w = W(id) || {}, r = ref(id); return h('div', {}, h('button', { cls: 'w', type: 'button', onclick: () => wordSheet(id) }, h('span', { cls: 'n' }, id), h('b', {}, nameOf(id) || `DAY ${dayOf(id)} · ${(id - 1) % 40 + 1}번째`), w.w ? h('small', {}, '틀림 ' + w.w) : null), r ? sayBtn(id) : null, h('button', { cls: 'st s' + (w.s || 0), type: 'button', 'aria-label': `${nameOf(id)} 상태 ${ST[w.s || 0]}, 누르면 바뀜`, onclick: e => { const s = ((W(id)?.s || 0) + 1) % 4; mark(id, s); e.target.className = 'st s' + s; e.target.textContent = ST[s]; drawNav(); } }, ST[w.s || 0])); }));
+const wlist = (ids, mine) => h('div', { cls: 'wl' }, ids.map(id => { const w = W(id) || {}, r = ref(id); return h('div', {}, h('button', { cls: 'w', type: 'button', onclick: () => wordSheet(id) }, h('span', { cls: 'n' }, id), h('b', {}, nameOf(id) || `DAY ${dayOf(id)} · ${(id - 1) % 40 + 1}번째`), mine ? mine(id) ? h('small', {}, mine(id)) : null : w.w ? h('small', {}, '틀림 ' + w.w) : null), r ? sayBtn(id) : null, h('button', { cls: 'st s' + (w.s || 0), type: 'button', 'aria-label': `${nameOf(id)} 상태 ${ST[w.s || 0]}, 누르면 바뀜`, onclick: e => { const s = ((W(id)?.s || 0) + 1) % 4; mark(id, s); e.target.className = 'st s' + s; e.target.textContent = ST[s]; drawNav(); } }, ST[w.s || 0])); }));
 let allRun = false;
 function viewList() {
   if (!isWM) return h('div', { cls: 'view' }, h('div', { cls: 'scroll' }, h('div', { cls: 'in' }, h('h1', {}, '단어장'), h('p', { cls: 'dim' }, '지원하지 않는 PDF'))));
   const box = h('div'), re = () => refresh(true), loaded = Object.keys(DAYS).length; const fill = () => {
     let ids; const q = lf.q.toLowerCase(); if (q) { ids = []; for (const d in DAYS) DAYS[d].forEach((x, i) => { const id = (d - 1) * 40 + i + 1; if (nameOf(id).toLowerCase().includes(q)) ids.push(id); }); ids = ids.slice(0, 100); } else if (lf.st === 'all') ids = Array.from({ length: 40 }, (_, i) => (lf.day - 1) * 40 + i + 1); else if (lf.st === 'due') ids = due(); else ids = allW().filter(([, w]) => w.s === +lf.st).map(x => x[0]).sort((a, b) => (W(b).w || 0) - (W(a).w || 0) || a - b);
-    const need = [...new Set(ids.map(dayOf))].filter(d => !DAYS[d]); box.replaceChildren(q && loaded < 50 ? h('p', { cls: 'dim' }, `DAY ${loaded}/50에서 검색`) : '', ids.length ? h('div', { cls: 'row', style: 'margin-bottom:12px' }, h('span', { cls: 'dim n' }, ids.length + '개'), h('button', { cls: 'btn', type: 'button', onclick: () => start(ids, 'em') }, '이 목록 시험'), h('button', { cls: 'btn', type: 'button', onclick: () => copyText(listText(ids, '워드마스터 단어 목록')) }, '목록 복사')) : '', ids.length ? wlist(ids) : h('p', { cls: 'dim' }, '없음'));
+    const need = [...new Set(ids.map(dayOf))].filter(d => !DAYS[d]); box.replaceChildren(q && loaded < 50 ? h('p', { cls: 'dim' }, `DAY ${loaded}/50에서 검색`) : '', ids.length ? h('div', { cls: 'row', style: 'margin-bottom:12px' }, h('span', { cls: 'dim n' }, ids.length + '개'), h('button', { cls: 'btn', type: 'button', onclick: () => start(ids) }, '이 목록 시험'), h('button', { cls: 'btn', type: 'button', onclick: () => copyText(listText(ids, '워드마스터 단어 목록')) }, '목록 복사')) : '', ids.length ? wlist(ids) : h('p', { cls: 'dim' }, '없음'));
     if (need.length) { box.prepend(h('p', { cls: 'dim', role: 'status' }, '읽는 중')); (async () => { for (const d of need) { if (!box.isConnected && box.dataset.on) return; box.dataset.on = 1; await loadDay(d).catch(() => {}); } if (box.isConnected) fill(); })(); }
   };
   const s = h('input', { cls: 's', type: 'search', placeholder: '단어 검색', 'aria-label': '단어 검색', style: 'flex:1;min-width:140px', autocapitalize: 'off', oninput: e => { lf.q = e.target.value.trim(); fill(); } }); s.value = lf.q; const pr = h('span', { cls: 'dim n', role: 'status' }, `DAY ${loaded}/50 읽음`);
@@ -784,9 +922,10 @@ function viewStat() {
     h('h2', {}, '최근 7일 시험한 단어'), h('div', { cls: 'wk' }, wk.map(([k, v]) => h('div', {}, h('b', { cls: 'n' }, v || ''), h('i', { style: `height:${v / mx * 72}%` }), k.slice(5).replace('-', '/')))),
     h('h2', {}, `2000개 중 외움 ${c[3]}개, 애매 ${c[2]}개, 모름 ${c[1]}개`), isWM ? dayGrid(dayStat) : null,
     h('h2', {}, '하루 새 단어'), h('div', { cls: 'seg' }, [10, 20, 30, 40].map(g => chip(g + '개', D.meta.goal === g, () => { D.meta.goal = g; touch('meta'); refresh(true); }))),
+    canSay() ? h('h2', {}, '발음') : null, canSay() ? h('div', { cls: 'seg' }, [['en-US', '미국'], ['en-GB', '영국']].map(([k, t]) => chip(t, (O('acc') || 'en-US') === k, () => { O('acc', k); say('pronunciation'); refresh(true); })), [[.7, '느리게'], [.85, '보통'], [1, '빠르게']].map(([k, t]) => chip(t, (O('rate') || .85) === k, () => { O('rate', k); say('pronunciation'); refresh(true); }))) : null,
     h('h2', {}, '저장'), window.STANDALONE ? h('p', { cls: 'dim' }, '마지막 백업 ' + (D.meta.bk ? new Date(D.meta.bk).toLocaleDateString('ko-KR') : '없음')) : h('p', { cls: 'dim', id: 'syncs' }, syncText()), h('div', { cls: 'row' }, h('button', { cls: 'btn', type: 'button', onclick: backup }, '백업 파일 저장'), h('button', { cls: 'btn', type: 'button', onclick: () => $('#bfile').click() }, '백업 불러오기')))));
 }
-function dayStat(d) { const c = cnt(d), r = D.meta.reads[d] || 0, set = v => { D.meta.reads = { ...D.meta.reads, [d]: Math.max(0, v) }; touch('meta'); dayStat(d); }; sheet('DAY ' + d, h('p', {}, `외움 ${c[3]}개, 애매 ${c[2]}개, 모름 ${c[1]}개, 미정 ${c[0]}개`), h('div', { cls: 'row', style: 'margin-bottom:14px' }, h('span', { cls: 'n' }, `회독 ${r}회`), ib('minus', '회독 줄이기', () => set(r - 1), { disabled: !r }), ib('plus', '회독 늘리기', () => set(r + 1))), h('div', { cls: 'row' }, h('button', { cls: 'btn p', type: 'button', onclick: () => { dlg.close(); book.go(16 + 10 * (d - 1)); } }, '책 열기'), h('button', { cls: 'btn', type: 'button', onclick: () => { dlg.close(); cfg.from = cfg.to = d; cfg.part = 'all'; cfg.filt = 'all'; start(cfgIds(), 'em'); } }, '40개 시험'))); }
+function dayStat(d) { const c = cnt(d), r = D.meta.reads[d] || 0, set = v => { D.meta.reads = { ...D.meta.reads, [d]: Math.max(0, v) }; touch('meta'); dayStat(d); }; sheet('DAY ' + d, h('p', {}, `외움 ${c[3]}개, 애매 ${c[2]}개, 모름 ${c[1]}개, 미정 ${c[0]}개`), h('div', { cls: 'row', style: 'margin-bottom:14px' }, h('span', { cls: 'n' }, `회독 ${r}회`), ib('minus', '회독 줄이기', () => set(r - 1), { disabled: !r }), ib('plus', '회독 늘리기', () => set(r + 1))), h('div', { cls: 'row' }, h('button', { cls: 'btn p', type: 'button', onclick: () => { dlg.close(); book.go(16 + 10 * (d - 1)); } }, '책 열기'), h('button', { cls: 'btn', type: 'button', onclick: () => { dlg.close(); cfg.from = cfg.to = d; cfg.part = 'all'; cfg.filt = 'all'; start(cfgIds()); } }, '40개 시험'))); }
 async function backup() {
   flush(); const kv = Object.fromEntries([...(await idb.all('kv'))].filter(([k]) => k[0] !== '_')); const s = JSON.stringify({ app: 'word-note', v: 1, d: { ...kv, ...D, ...INK } }), name = `단어노트-백업-${dstr()}.json`;
   if (window.STANDALONE) {
